@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Doctor Appointments</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/doctor-appointments.css">
+</head>
+<body>
+
+  <!-- Sidebar icons -->
+  <svg xmlns="http://www.w3.org/2000/svg"
+       class="icon-library" aria-hidden="true">
+
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 3l9 7v11H3z"/>
+    </symbol>
+
+    <symbol id="icon-patients" viewBox="0 0 24 24">
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M2 21c0-5 3-8 7-8s7 3 7 8"/>
+      <path d="M16 3a4 4 0 0 1 0 8M18 14c3 1 4 4 4 7"/>
+    </symbol>
+
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="1"/>
+      <path d="M7 2v6M17 2v6M3 10h18"/>
+    </symbol>
+
+    <symbol id="icon-activity" viewBox="0 0 24 24">
+      <path d="M2 12h5l3-8 4 16 3-8h5"/>
+    </symbol>
+
+    <symbol id="icon-logout" viewBox="0 0 24 24">
+      <path d="M10 3H4v18h6M11 12h10M17 8l4 4-4 4"/>
+    </symbol>
+
+  </svg>
+
+  <div class="dashboard">
+
+    <!-- Doctor sidebar -->
+    <aside class="sidebar">
+
+      <a class="sidebar-brand" href="overview.html">
+        <span class="brand-logo">
+          <img src="../images/logo.png" alt="Unicare logo">
+        </span>
+        <span>Unicare</span>
+      </a>
+
+      <!-- Doctor identity card -->
+      <section class="doctor-card">
+
+        <div class="doctor-avatar" id="sidebarInitials">AB</div>
+
+        <h2 id="sidebarDoctorName">Dr. Amina Bello</h2>
+
+        <p id="doctorSpecialty">General Practitioner</p>
+
+      </section>
+
+      <!-- Doctor navigation -->
+      <nav class="sidebar-nav" aria-label="Doctor navigation">
+
+        <a class="nav-link" href="overview.html">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-home"></use>
+          </svg>
+          <span>Overview</span>
+        </a>
+
+        <a class="nav-link" href="patients.html">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-patients"></use>
+          </svg>
+          <span>Patients</span>
+        </a>
+
+        <a class="nav-link active" href="appointments.html"
+           aria-current="page">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-calendar"></use>
+          </svg>
+          <span>Appointments</span>
+        </a>
+
+        <a class="nav-link" href="records.html">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-activity"></use>
+          </svg>
+          <span>Consultation Records</span>
+        </a>
+
+      </nav>
+
+      <!-- Logout -->
+      <div class="sidebar-bottom">
+
+        <button type="button" class="nav-link" id="logoutBtn">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-logout"></use>
+          </svg>
+          <span>Logout</span>
+        </button>
+
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- Header -->
+      <header class="page-header">
+
+        <div class="header-text">
+          <h1>Appointments</h1>
+          <p>Review requests and manage your schedule.</p>
+        </div>
+
+        <div class="doctor-identity">
+
+          <div class="header-avatar" id="headerInitials">AB</div>
+
+          <span class="doctor-name" id="headerDoctorName">
+            Dr. Amina Bello
+          </span>
+
+        </div>
+
+      </header>
+
+      <!-- Filters -->
+      <div class="toolbar">
+
+        <div class="filter-group" aria-label="Filter appointments">
+
+          <button type="button" class="filter-btn active"
+                  data-status="All" aria-pressed="true">
+            All
+          </button>
+
+          <button type="button" class="filter-btn"
+                  data-status="Pending" aria-pressed="false">
+            Pending
+          </button>
+
+          <button type="button" class="filter-btn"
+                  data-status="Confirmed" aria-pressed="false">
+            Confirmed
+          </button>
+
+          <button type="button" class="filter-btn"
+                  data-status="Completed" aria-pressed="false">
+            Completed
+          </button>
+
+          <button type="button" class="filter-btn"
+                  data-status="Cancelled" aria-pressed="false">
+            Cancelled
+          </button>
+
+        </div>
+
+        <button type="button" class="primary-btn"
+                id="newAppointmentBtn">
+          + New Appointment
+        </button>
+
+      </div>
+
+      <!-- Feedback -->
+      <p class="feedback" id="appointmentFeedback"
+         role="status" hidden></p>
+
+      <!-- Scrollable appointment list -->
+      <section class="appointments-card"
+               aria-label="Appointment list">
+
+        <div class="table-wrap">
+
+          <table class="appointments-table">
+
+            <thead>
+              <tr>
+                <th scope="col">Patient</th>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="appointmentsBody"></tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Action confirmation -->
+  <dialog class="page-dialog" id="actionDialog">
+
+    <h2 id="actionTitle">Confirm action</h2>
+
+    <p id="actionMessage"></p>
+
+    <div class="dialog-actions">
+
+      <button type="button" class="secondary-btn"
+              id="closeAction">
+        Cancel
+      </button>
+
+      <button type="button" class="primary-btn"
+              id="confirmAction">
+        Continue
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <!-- View appointment -->
+  <dialog class="page-dialog" id="viewDialog">
+
+    <h2>Appointment Details</h2>
+
+    <dl class="detail-list" id="appointmentDetails"></dl>
+
+    <div class="dialog-actions">
+
+      <button type="button" class="primary-btn" id="closeView">
+        Close
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <!-- New appointment -->
+  <dialog class="page-dialog" id="newAppointmentDialog">
+
+    <h2>New Appointment</h2>
+
+    <form id="newAppointmentForm">
+
+      <div class="field">
+        <label for="newPatient">Patient</label>
+
+        <select id="newPatient" required>
+          <option value="">Select patient</option>
+          <option>Grace Okafor</option>
+          <option>John Kamau</option>
+          <option>Mary Adeyemi</option>
+          <option>David Mwangi</option>
+          <option>Linda Achieng</option>
+          <option>Peter Otieno</option>
+          <option>Samuel Kiptoo</option>
+          <option>Esther Wanjiru</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="newDate">Date</label>
+        <input type="date" id="newDate" required>
+      </div>
+
+      <div class="field">
+        <label for="newTime">Time</label>
+        <input type="time" id="newTime" required>
+      </div>
+
+      <div class="field">
+        <label for="newReason">Reason</label>
+
+        <textarea id="newReason" rows="3" maxlength="500"
+                  required></textarea>
+      </div>
+
+      <p class="form-error" id="newAppointmentError"
+         role="alert" hidden></p>
+
+      <div class="dialog-actions">
+
+        <button type="button" class="secondary-btn"
+                id="closeNewAppointment">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary-btn">
+          Create Appointment
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <!-- Logout -->
+  <dialog class="page-dialog" id="logoutDialog">
+
+    <h2>Logout</h2>
+
+    <p>Are you sure you want to log out?</p>
+
+    <div class="dialog-actions">
+
+      <button type="button" class="secondary-btn"
+              id="cancelLogout">
+        Cancel
+      </button>
+
+      <button type="button" class="primary-btn"
+              id="confirmLogout">
+        Logout
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <script src="../js/doctor-appointments.js"></script>
+
+</body>
+</html>

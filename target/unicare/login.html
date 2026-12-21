@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Login</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+  <div class="auth">
+
+    <!-- Left hero panel -->
+    <aside class="auth-panel">
+      <a class="auth-brand" href="index.html">
+        <span class="auth-logo"><img src="images/logo.png" alt="Unicare logo"></span>
+        Unicare
+      </a>
+
+      <div class="auth-hero">
+        <div class="auth-tag">WELCOME BACK</div>
+        <h2>Your care, <span class="accent-text">one login</span> away.</h2>
+        <p>Securely access your appointments, records, and patients.</p>
+      </div>
+
+      <div class="auth-foot">Academic prototype. Demo data only.</div>
+    </aside>
+
+    <!-- Right form area -->
+    <section class="auth-form-wrap">
+      <div class="auth-box">
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in to continue to your dashboard.</p>
+
+        <div id="loginError" class="form-error" hidden></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input class="input" type="email" id="email" name="email" placeholder="you@example.com">
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input class="input" type="password" id="password" name="password" placeholder="Enter your password">
+          </div>
+
+          <div class="form-row">
+            <label class="check"><input type="checkbox" name="remember"> Remember me</label>
+            <a href="#">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-block">Login</button>
+        </form>
+
+        <div class="auth-alt">
+          New to Unicare?
+          <a href="register-patient.html">Register as Patient</a>
+          &nbsp;|&nbsp;
+          <a href="register-doctor.html">Register as Doctor</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Welcome</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <a class="site-brand" href="index.html">
+      <img src="images/logo.png" alt="Unicare logo">
+      <span>Unicare</span>
+    </a>
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="#">About</a>
+      <a href="#">Features</a>
+      <a href="#">Contact</a>
+      <a class="signin" href="login.html">Sign in</a>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="home-main">
+    <h1>Welcome to Unicare</h1>
+    <p class="home-sub">Choose your role to continue to a secure, personalized healthcare experience.</p>
+
+    <div class="role-grid">
+
+      <button class="role-card selected" data-role="Patient" aria-pressed="true">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <div class="role-title">Patient</div>
+        <div class="role-desc">Book appointments, update your profile, and view your medical records.</div>
+      </button>
+
+      <button class="role-card" data-role="Doctor" aria-pressed="false">
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></svg>
+        </div>
+        <div class="role-title">Doctor</div>
+        <div class="role-desc">Manage patients, appointments, and consultation notes.</div>
+      </button>
+
+      <button class="role-card" disabled>
+        <span class="badge-soon">Coming Soon</span>
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        </div>
+        <div class="role-title">Reception &amp; Nursing</div>
+        <div class="role-desc">Front-desk and ward support tools.</div>
+      </button>
+
+      <button class="role-card" disabled>
+        <span class="badge-soon">Coming Soon</span>
+        <div class="role-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>
+        </div>
+        <div class="role-title">Pharmacy &amp; Lab</div>
+        <div class="role-desc">Dispensing, test requests, and results.</div>
+      </button>
+
+    </div>
+
+    <a class="btn btn-login" href="login.html">Login</a>
+    <div class="register-line">
+      <span id="registerPrompt">New patient? </span><a id="registerLink" href="register-patient.html">Create an account</a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    By continuing, you agree to our Terms of Service and Privacy Policy.<br>
+    Academic prototype. Demo data only.
+  </footer>
+
+  <script src="js/home.js"></script>
+</body>
+</html>

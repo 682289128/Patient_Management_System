@@ -1,0 +1,136 @@
+/* =========================================================
+   Unicare - Doctor registration styles (register-doctor.html)
+   Location: src/main/webapp/css/register-doctor.css
+   ========================================================= */
+
+/* ===== Variables ===== */
+:root {
+  --panel: #02a9d6;         /* doctor colour (Sky Blue) */
+  --accent: #0f9e8e;
+  --accent-dark: #0b7a6e;
+  --accent-tint: #e3f5f2;
+  --navy: #12263f;
+  --card: #ffffff;
+  --text: #12263f;
+  --muted: #46586b;
+  --line: #dde6ec;
+}
+
+/* ===== Base ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+a { text-decoration: none; }
+
+/* ===== Button ===== */
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent-dark);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); }
+.btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.btn-block { width: 100%; margin-top: 6px; padding: 16px; }
+
+/* ===== Page layout ===== */
+.auth { display: flex; flex: 1; min-height: 100vh; }
+
+/* ===== Left hero panel ===== */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 700px;
+  padding: 48px 56px;
+  background: var(--panel);
+  color: #ffffff;
+}
+.auth-brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 700; color: #ffffff; }
+.auth-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  background: #ffffff;
+  border-radius: 13px;
+}
+.auth-logo img { width: 36px; height: 36px; }
+
+.auth-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.auth-tag {
+  align-self: flex-start;
+  margin-bottom: 28px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.auth-hero h2 { margin: 0 0 22px; font-size: 61px; line-height: 1.06; font-weight: 800; letter-spacing: -1.5px; }
+.auth-hero p { margin: 0; max-width: 430px; font-size: 22px; line-height: 1.5; font-weight: 500; }
+.auth-foot { font-size: 14px; font-weight: 500; }
+
+/* ===== Right form area ===== */
+.auth-form-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+.auth-box { width: 100%; max-width: 520px; }
+.auth-box h1 { margin: 0 0 8px; font-size: 33px; }
+.auth-sub { margin: 0 0 28px; font-size: 17px; color: var(--muted); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.input {
+  width: 100%;
+  padding: 13px 14px;
+  background: #ffffff;
+  border: 1.5px solid #cfd9e1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--text);
+}
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+/* ===== Approval notice ===== */
+.note {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: #fff1d6;
+  color: #6b4300;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.auth-alt { margin-top: 22px; text-align: center; font-size: 16px; color: var(--muted); }
+.auth-alt a { color: var(--accent-dark); font-weight: 600; }
+
+/* ===== Messages ===== */
+.form-error,
+.form-success {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.form-error { background: #fde8e8; color: #a12626; }
+.form-success { background: var(--accent-tint); color: var(--accent-dark); }
+.form-error[hidden],
+.form-success[hidden] { display: none; }

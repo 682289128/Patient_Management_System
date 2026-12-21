@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | My Profile</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/patient-profile.css">
+</head>
+<body>
+
+  <!-- Reusable icons for this page -->
+  <svg xmlns="http://www.w3.org/2000/svg"
+       class="icon-library" aria-hidden="true">
+
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 3l9 7v11H3z"/>
+    </symbol>
+
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="7" r="4"/>
+      <path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/>
+    </symbol>
+
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="1"/>
+      <path d="M7 2v6M17 2v6M3 10h18"/>
+    </symbol>
+
+    <symbol id="icon-record" viewBox="0 0 24 24">
+      <path d="M5 2h10l5 5v15H5z"/>
+      <path d="M15 2v6h5M8 12h9M8 16h9"/>
+    </symbol>
+
+    <symbol id="icon-logout" viewBox="0 0 24 24">
+      <path d="M10 3H4v18h6M11 12h10M17 8l4 4-4 4"/>
+    </symbol>
+
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>
+    </symbol>
+
+    <symbol id="icon-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+
+  </svg>
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <a class="sidebar-brand" href="overview.html">
+        <span class="brand-logo">
+          <img src="../images/logo.png" alt="Unicare logo">
+        </span>
+        <span>Unicare</span>
+      </a>
+
+      <div class="sidebar-label">PATIENT</div>
+
+      <nav class="sidebar-nav" aria-label="Patient navigation">
+
+        <a class="nav-link" href="overview.html">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-home"></use>
+          </svg>
+          <span>Overview</span>
+        </a>
+
+        <a class="nav-link active" href="profile.html"
+           aria-current="page">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-user"></use>
+          </svg>
+          <span>My Profile</span>
+        </a>
+
+<!-- Appointments navigation -->
+<div class="nav-group">
+
+  <a class="nav-link" href="appointments.html">
+
+    <svg class="icon" aria-hidden="true">
+      <use href="#icon-calendar"></use>
+    </svg>
+
+    <span>My Appointments</span>
+
+    <svg class="icon chevron" aria-hidden="true">
+      <use href="#icon-chevron"></use>
+    </svg>
+
+  </a>
+
+  <div class="sub-nav">
+    <a href="book-appointment.html">Book Appointment</a>
+  </div>
+
+</div>
+
+        <a class="nav-link" href="records.html">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-record"></use>
+          </svg>
+          <span>My Medical Records</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-link" id="logoutBtn">
+          <svg class="icon" aria-hidden="true">
+            <use href="#icon-logout"></use>
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- Header -->
+      <header class="page-header">
+
+        <div class="header-text">
+          <h1>My Profile</h1>
+          <p id="headerSubtitle">
+            View your details. Use Edit beside any field to change it.
+          </p>
+        </div>
+
+        <div class="patient-identity">
+          <div class="patient-avatar" id="headerInitials">GO</div>
+          <span class="patient-name" id="headerName">Grace Okafor</span>
+        </div>
+
+      </header>
+
+      <!-- Profile layout -->
+      <div class="profile-grid">
+
+        <!-- Left profile card -->
+        <section class="profile-card">
+
+          <div class="profile-top">
+
+<div class="profile-photo-wrap">
+
+  <div class="profile-avatar" id="profileAvatar">
+    <span id="profileInitials">GO</span>
+    <img id="profileImage" alt="Patient profile picture" hidden>
+  </div>
+
+  <button type="button" class="photo-edit-btn"
+          id="changePhotoBtn" aria-label="Change profile picture">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 7h4l2-3h6l2 3h4v14H3z"/>
+      <circle cx="12" cy="14" r="4"/>
+    </svg>
+  </button>
+
+  <input type="file" id="profilePhotoInput"
+         accept="image/jpeg,image/png,image/webp" hidden>
+
+</div>
+
+<button type="button" class="remove-photo-btn"
+        id="removePhotoBtn" hidden>
+  Remove photo
+</button>
+
+<p class="photo-feedback" id="photoFeedback" role="status" hidden></p>
+
+            <h2 id="profileName">Grace Okafor</h2>
+
+            <p class="patient-id" id="patientId">
+              Patient ID: PT-0001
+            </p>
+
+            <span class="active-badge">Active</span>
+
+          </div>
+
+          <dl class="profile-summary">
+
+            <div class="summary-row">
+              <dt>Email</dt>
+              <dd id="summaryEmail">grace.okafor@email.com</dd>
+            </div>
+
+            <div class="summary-row">
+              <dt>Phone</dt>
+              <dd id="summaryPhone">0700 123 456</dd>
+            </div>
+
+            <div class="summary-row">
+              <dt>Registered</dt>
+              <dd id="summaryRegistered">12 Oct 2026</dd>
+            </div>
+
+          </dl>
+
+        </section>
+
+        <!-- Right personal information card -->
+        <section class="information-card">
+
+          <h2>Personal Information</h2>
+
+          <p class="feedback" id="profileFeedback"
+             role="status" hidden></p>
+
+          <!-- JavaScript creates the individual field rows -->
+          <div id="profileFields" class="profile-fields"></div>
+
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Logout confirmation -->
+  <dialog class="logout-dialog" id="logoutDialog">
+
+    <h2>Logout</h2>
+    <p>Are you sure you want to log out?</p>
+
+    <div class="dialog-actions">
+
+      <button type="button" class="cancel-btn" id="cancelLogout">
+        Cancel
+      </button>
+
+      <button type="button" class="save-btn" id="confirmLogout">
+        Logout
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <script src="../js/patient-profile.js"></script>
+
+</body>
+</html>

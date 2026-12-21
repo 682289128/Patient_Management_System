@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Patient Registration</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/register-patient.css">
+</head>
+<body>
+
+  <div class="auth">
+
+    <!-- Left hero panel -->
+    <aside class="auth-panel">
+      <a class="auth-brand" href="index.html">
+        <span class="auth-logo"><img src="images/logo.png" alt="Unicare logo"></span>
+        Unicare
+      </a>
+
+      <div class="auth-hero">
+        <div class="auth-tag">PATIENT REGISTRATION</div>
+        <h2>Book care in minutes.</h2>
+        <p>Create your account to schedule visits and view your records.</p>
+      </div>
+
+      <div class="auth-foot">Academic prototype. Demo data only.</div>
+    </aside>
+
+    <!-- Right form area -->
+    <section class="auth-form-wrap">
+      <div class="auth-box">
+        <h1>Create your patient account</h1>
+        <p class="auth-sub">Register to book appointments and view your records.</p>
+
+        <div id="formError" class="form-error" hidden></div>
+        <div id="formSuccess" class="form-success" hidden></div>
+
+        <form id="registerForm" novalidate>
+
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input class="input" type="text" id="fullName" name="fullName" placeholder="e.g. Grace Okafor">
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input class="input" type="email" id="email" name="email" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input class="input" type="tel" id="phone" name="phone" placeholder="e.g. 0700 000 000">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="dob">Date of birth</label>
+              <input class="input" type="date" id="dob" name="dob">
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select class="input" id="gender" name="gender">
+                <option value="" selected>Select gender</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="password">Password</label>
+              <input class="input" type="password" id="password" name="password" placeholder="Create a password">
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirm password</label>
+              <input class="input" type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat password">
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-block">Create Account</button>
+        </form>
+
+        <div class="auth-alt">
+          Already have an account? <a href="login.html">Login</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/register-patient.js"></script>
+</body>
+</html>

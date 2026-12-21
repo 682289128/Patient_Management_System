@@ -1,0 +1,131 @@
+/* =========================================================
+   Unicare - shared stylesheet
+   Location: src/main/webapp/css/style.css
+   Sections: 1 Variables | 2 Base | 3 Buttons | 4 Home page
+   (Add new sections at the bottom as pages are built)
+   ========================================================= */
+
+/* ===== 1. Variables ===== */
+:root {
+  --accent: #0f9e8e;        /* 10% colour: teal-green */
+  --accent-dark: #0b7a6e;
+  --accent-tint: #e3f5f2;
+  --navy: #12263f;
+  --bg: #f3f7f9;
+  --card: #ffffff;          /* 60% colour: white */
+  --text: #12263f;
+  --muted: #46586b;
+  --line: #dde6ec;
+}
+
+/* ===== 2. Base ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+}
+a { text-decoration: none; }
+
+/* ===== 3. Buttons ===== */
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent-dark);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.btn:hover { background: var(--navy); }
+
+/* ===== 4. Home page (index.html) ===== */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 72px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.site-brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
+.site-brand img { width: 44px; height: 44px; }
+.site-brand span { font-size: 22px; font-weight: 700; }
+.site-nav { display: flex; align-items: center; gap: 36px; font-size: 15px; font-weight: 500; }
+.site-nav a { color: var(--muted); }
+.site-nav a:hover { color: var(--text); }
+.site-nav a.signin { color: var(--accent-dark); font-weight: 600; }
+
+.home-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 72px 40px;
+  text-align: center;
+}
+.home-main h1 { margin: 0 0 14px; font-size: 44px; font-weight: 700; letter-spacing: -0.5px; }
+.home-sub { margin: 0 0 48px; max-width: 560px; font-size: 18px; line-height: 1.5; color: var(--muted); }
+
+.role-grid { display: flex; gap: 24px; width: 100%; max-width: 1200px; }
+.role-card {
+  position: relative;
+  flex: 1;
+  padding: 36px 24px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.role-card:hover:not(:disabled) { border-color: var(--accent); }
+.role-card.selected { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-tint); }
+.role-card:disabled { opacity: 0.65; cursor: not-allowed; }
+.role-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  background: var(--accent-tint);
+  border-radius: 20px;
+}
+.role-icon svg {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.role-card:disabled .role-icon { background: #eef2f6; }
+.role-card:disabled .role-icon svg { stroke: #5d6f82; }
+.role-title { margin-bottom: 8px; font-size: 20px; font-weight: 600; }
+.role-desc { font-size: 15px; line-height: 1.5; color: var(--muted); }
+.badge-soon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  background: var(--line);
+  color: #3b4d60;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-login { margin-top: 44px; min-width: 320px; padding: 18px 44px; }
+.register-line { margin-top: 18px; font-size: 15px; color: var(--muted); }
+.register-line a { color: var(--accent-dark); font-weight: 600; }
+
+.site-footer { padding: 20px 72px 28px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--muted); }
