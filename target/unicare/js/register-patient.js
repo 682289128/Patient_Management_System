@@ -5,18 +5,13 @@ document.addEventListener('DOMContentLoaded', function () {
   const successBox = document.getElementById('formSuccess');
   const submitBtn = document.getElementById('submitBtn');
   const spinner = document.getElementById('loadingSpinner');
-const btnText = document.getElementById('btnText');
+  const btnText = document.getElementById('btnText');
 
-function setLoading(loading) {
-  submitBtn.disabled = loading;
-  spinner.hidden = !loading;
-  btnText.textContent = loading ? 'Creating Account...' : 'Create Account';
-}
-  
-
-  // DEMO MODE: lets you test the page before the register servlet exists.
-  // Change this to false when the servlet is ready.
-  const USE_DEMO = true;
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    spinner.hidden = !loading;
+    btnText.textContent = loading ? 'Creating Account...' : 'Create Account';
+  }
 
   // Date of birth cannot be in the future
   form.dob.max = new Date().toISOString().split('T')[0];
@@ -40,50 +35,54 @@ function setLoading(loading) {
     if (!/^\+?[0-9\s-]{9,15}$/.test(data.phone)) return 'Please enter a valid phone number.';
     if (!data.dob) return 'Please select your date of birth.';
     if (!data.gender) return 'Please select your gender.';
+
+    // Optional fields: address and emergency contact.
+    // The emergency name and phone go together: fill both or leave both empty.
+    if (data.address.length > 255) return 'Home address is too long (255 characters at most).';
+    if (data.emergencyName.length > 100) return 'Emergency contact name is too long (100 characters at most).';
+    if (data.emergencyName && !data.emergencyPhone) return 'Please add the emergency contact phone, or clear the name.';
+    if (data.emergencyPhone && !data.emergencyName) return 'Please add the emergency contact name, or clear the phone.';
+    if (data.emergencyPhone && !/^\+?[0-9\s-]{9,15}$/.test(data.emergencyPhone)) return 'Please enter a valid emergency contact phone number.';
+
     if (data.password.length < 8) return 'Password must be at least 8 characters.';
     if (data.password !== data.confirmPassword) return 'Passwords do not match.';
     return '';
   }
 
-  function goToOverview() {
-  setTimeout(function () {
-    window.location.href = 'patient/overview.html';
-  }, 1500);
-}
-
-  // REAL REGISTRATION: sends the form to the Register servlet (mapped to /register).
-  // The servlet must reply with JSON:
-  //   success: { "success": true }
-  //   failure: { "success": false, "message": "This email is already registered." }
-  // The servlet must also validate everything again on the server.
-  function realRegister(data) {
-    fetch('register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        role: 'PATIENT',
-        fullName: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        dob: data.dob,
-        gender: data.gender,
-        password: data.password
-      })
-    })
-      .then(function (response) { return response.json(); })
-      .then(function (result) {
-        if (result.success) {
-          showSuccess('Account created. Redirecting to login...');
-          goToLogin();
-        } else {
-          showError(result.message || 'Registration failed. Please try again.');
-          setLoading(false);
-        }
-      })
-      .catch(function () {
-        showError('Could not reach the server. Please try again.');
-        setLoading(false);
+  async function register(data) {
+    try {
+      const response = await fetch('api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        credentials: 'same-origin',
+        body: new URLSearchParams({
+          role: 'PATIENT',
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          dob: data.dob,
+          gender: data.gender,
+          address: data.address,
+          emergencyName: data.emergencyName,
+          emergencyPhone: data.emergencyPhone,
+          password: data.password
+        })
       });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        showError(result.message || 'Registration failed. Please try again.');
+        return;
+      }
+
+      showSuccess('Account created. Redirecting to your dashboard...');
+      window.location.href = result.redirect || 'patient/overview.html';
+    } catch (error) {
+      showError('Registration request failed. Please try again.');
+      console.error('Patient registration failed:', error);
+    } finally {
+      setLoading(false);
+    }
   }
 
   form.addEventListener('submit', function (event) {
@@ -97,6 +96,9 @@ function setLoading(loading) {
       phone: form.phone.value.trim(),
       dob: form.dob.value,
       gender: form.gender.value,
+      address: form.address.value.trim(),
+      emergencyName: form.emergencyName.value.trim(),
+      emergencyPhone: form.emergencyPhone.value.trim(),
       password: form.password.value,
       confirmPassword: form.confirmPassword.value
     };
@@ -106,19 +108,7 @@ function setLoading(loading) {
       showError(problem);
       return;
     } 
-
-setLoading(true);
-
-// Allow the spinner to run for 3 seconds before proceeding
-setTimeout(function () {
-
-  if (USE_DEMO) {
-    showSuccess('Account created (demo). Redirecting to Dashbaord...');
-    goToOverview();
-  } else {
-    realRegister(data);
-  }
-
-}, 3000);
+    setLoading(true);
+    register(data);
   });
 });

@@ -265,7 +265,7 @@ a { text-decoration: none; }
   z-index: 1;
 }
 
-/* ===== Independent floating animations ===== */
+/* ===== Independent floatingnimations ===== */
 
 @keyframes doctorFloat {
   0%, 100% {

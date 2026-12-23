@@ -1,286 +1,191 @@
-/* =========================================================
-   Unicare - Patient Overview
+/* Unicare - Patient Overview
    Location: src/main/webapp/js/patient-overview.js
-   ========================================================= */
+*/
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-  /* ===== Demo patient data ===== */
-  const patient = {
-    fullName: "Grace Okafor",
-    medicalRecords: 3,
+  const upcomingCount = document.getElementById('upcomingCount');
+  const completedCount = document.getElementById('completedCount');
+  const recordsCount = document.getElementById('recordsCount');
 
-    appointments: [
-      {
-        doctor: "Dr. Amina Bello",
-        date: "2026-12-18",
-        time: "10:30",
-        status: "Confirmed",
-        reason: "General consultation"
-      },
-      {
-        doctor: "Dr. Samuel Mensah",
-        date: "2026-12-22",
-        time: "14:00",
-        status: "Pending",
-        reason: "Follow-up consultation"
-      },
-      {
-        doctor: "Dr. Amina Bello",
-        date: "2026-12-02",
-        time: "09:00",
-        status: "Completed",
-        reason: "General consultation"
-      },
-      {
-        doctor: "Dr. Peter Njoroge",
-        date: "2026-11-25",
-        time: "11:15",
-        status: "Cancelled",
-        reason: "General consultation"
-      },
-      {
-        doctor: "Dr. Amina Bello",
-        date: "2026-11-10",
-        time: "09:30",
-        status: "Completed",
-        reason: "General consultation"
-      },
-      {
-        doctor: "Dr. Samuel Mensah",
-        date: "2026-10-20",
-        time: "11:00",
-        status: "Completed",
-        reason: "Follow-up consultation"
-      },
-      {
-        doctor: "Dr. Amina Bello",
-        date: "2026-09-15",
-        time: "10:00",
-        status: "Completed",
-        reason: "General consultation"
-      },
-      {
-        doctor: "Dr. Peter Njoroge",
-        date: "2026-08-12",
-        time: "14:30",
-        status: "Completed",
-        reason: "General consultation"
-      }
-    ]
-  };
+  const appointmentsBody =
+    document.getElementById('appointmentsBody');
 
-  // Fixed date for the sample design.
-  const demoToday = "2026-12-18";
+  const nextDoctor = document.getElementById('nextDoctor');
+  const nextDate = document.getElementById('nextDate');
+  const nextReason = document.getElementById('nextReason');
 
-  /* ===== Page elements ===== */
-  const welcomeTitle = document.getElementById("welcomeTitle");
-  const patientName = document.getElementById("patientName");
-  const patientInitials = document.getElementById("patientInitials");
+  /* ===== Format appointment date ===== */
+  function formatDateTime(value) {
 
-  const upcomingCount = document.getElementById("upcomingCount");
-  const completedCount = document.getElementById("completedCount");
-  const recordsCount = document.getElementById("recordsCount");
+    const date = new Date(value);
 
-  const appointmentsBody = document.getElementById("appointmentsBody");
+    return {
+      date: date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }),
 
-  const nextDoctor = document.getElementById("nextDoctor");
-  const nextDate = document.getElementById("nextDate");
-  const nextReason = document.getElementById("nextReason");
+      time: date.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }),
 
-  /* ===== Date formatting ===== */
-  function formatDate(dateString) {
-    const date = new Date(dateString + "T12:00:00");
-
-    return date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric"
-    });
-  }
-
-  /* ===== Time formatting ===== */
-  function formatTime(timeString) {
-    const parts = timeString.split(":");
-
-    const hours = Number(parts[0]);
-    const minutes = parts[1];
-
-    const period = hours >= 12 ? "PM" : "AM";
-    const displayHours = hours % 12 || 12;
-
-    return displayHours + ":" + minutes + " " + period;
-  }
-
-  /* ===== Patient initials ===== */
-  function getInitials(fullName) {
-    return fullName
-      .trim()
-      .split(/\s+/)
-      .map(function (part) {
-        return part.charAt(0).toUpperCase();
+      full: date.toLocaleString('en-GB', {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
       })
-      .slice(0, 2)
-      .join("");
+    };
   }
 
-  /* ===== Update patient header ===== */
-  function renderPatientHeader() {
-    const firstName = patient.fullName.trim().split(/\s+/)[0];
+  /* ===== Appointment table message ===== */
+  function showTableMessage(message) {
 
-    welcomeTitle.textContent = "Welcome back, " + firstName;
-    patientName.textContent = patient.fullName;
-    patientInitials.textContent = getInitials(patient.fullName);
-  }
-
-  /* ===== Upcoming appointments ===== */
-  function getUpcomingAppointments() {
-    return patient.appointments
-      .filter(function (appointment) {
-        const isUpcomingStatus =
-          appointment.status === "Confirmed" ||
-          appointment.status === "Pending";
-
-        return isUpcomingStatus && appointment.date >= demoToday;
-      })
-      .sort(function (a, b) {
-        const first = a.date + "T" + a.time;
-        const second = b.date + "T" + b.time;
-
-        return first.localeCompare(second);
-      });
-  }
-
-  /* ===== Dashboard summary ===== */
-  function renderSummary() {
-    const upcoming = getUpcomingAppointments();
-
-    const completed = patient.appointments.filter(function (appointment) {
-      return appointment.status === "Completed";
-    });
-
-    upcomingCount.textContent = upcoming.length;
-    completedCount.textContent = completed.length;
-    recordsCount.textContent = patient.medicalRecords;
-  }
-
-  /* ===== Appointment table ===== */
-  function renderAppointments() {
     appointmentsBody.replaceChildren();
 
-    // Show the four appointments used in the dashboard design.
-    const recentAppointments = patient.appointments.slice(0, 4);
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
 
-    if (recentAppointments.length === 0) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = message;
 
-      cell.colSpan = 4;
-      cell.className = "empty-message";
-      cell.textContent = "No appointments yet.";
+    row.appendChild(cell);
+    appointmentsBody.appendChild(row);
+  }
+
+  /* ===== Display next appointment ===== */
+  function renderNextAppointment(appointment) {
+
+    if (!appointment) {
+
+      nextDoctor.textContent = 'No upcoming appointment';
+      nextDate.textContent = 'Book an appointment to get started.';
+      nextReason.textContent = '';
+
+      showTableMessage('No upcoming appointments.');
+
+      return;
+    }
+
+    const formatted =
+      formatDateTime(appointment.appointmentDatetime);
+
+    nextDoctor.textContent = appointment.doctorName;
+    nextDate.textContent = formatted.full;
+    nextReason.textContent = appointment.reason || '';
+
+    appointmentsBody.replaceChildren();
+
+    const row = document.createElement('tr');
+
+    const values = [
+      appointment.doctorName,
+      formatted.date,
+      formatted.time
+    ];
+
+    values.forEach(function (value) {
+
+      const cell = document.createElement('td');
+      cell.textContent = value;
 
       row.appendChild(cell);
-      appointmentsBody.appendChild(row);
+    });
 
-      return;
-    }
+    const statusCell = document.createElement('td');
+    const badge = document.createElement('span');
 
-    recentAppointments.forEach(function (appointment) {
-      const row = document.createElement("tr");
+    const status = appointment.status.toLowerCase();
 
-      const doctorCell = document.createElement("td");
-      doctorCell.textContent = appointment.doctor;
+    badge.className = 'status ' + status;
+    badge.textContent =
+      status.charAt(0).toUpperCase() + status.slice(1);
 
-      const dateCell = document.createElement("td");
-      dateCell.textContent = formatDate(appointment.date);
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
 
-      const timeCell = document.createElement("td");
-      timeCell.textContent = formatTime(appointment.time);
+    appointmentsBody.appendChild(row);
+  }
 
-      const statusCell = document.createElement("td");
-      const badge = document.createElement("span");
+  /* ===== Load dashboard from Java ===== */
+  async function loadOverview() {
 
-      badge.className = "status";
+    upcomingCount.textContent = '...';
+    completedCount.textContent = '...';
+    recordsCount.textContent = '...';
 
-      const statusClasses = {
-        Confirmed: "confirmed",
-        Pending: "pending",
-        Completed: "completed",
-        Cancelled: "cancelled"
-      };
+    showTableMessage('Loading appointments...');
 
-      if (Object.prototype.hasOwnProperty.call(statusClasses, appointment.status)) {
-        badge.classList.add(statusClasses[appointment.status]);
+    nextDoctor.textContent = 'Loading...';
+    nextDate.textContent = '';
+    nextReason.textContent = '';
+
+    try {
+
+      const response = await fetch('../api/patient/overview');
+
+      if (!response.ok) {
+        throw new Error('Overview request failed.');
       }
 
-      badge.textContent = appointment.status;
+      const data = await response.json();
 
-      statusCell.appendChild(badge);
+      upcomingCount.textContent = data.upcomingCount;
+      completedCount.textContent = data.completedCount;
+      recordsCount.textContent = data.recordsCount;
 
-      row.appendChild(doctorCell);
-      row.appendChild(dateCell);
-      row.appendChild(timeCell);
-      row.appendChild(statusCell);
+      renderNextAppointment(data.nextAppointment);
 
-      appointmentsBody.appendChild(row);
-    });
-  }
+    } catch (error) {
 
-  /* ===== Next appointment ===== */
-  function renderNextAppointment() {
-    const upcoming = getUpcomingAppointments();
+      upcomingCount.textContent = '—';
+      completedCount.textContent = '—';
+      recordsCount.textContent = '—';
 
-    if (upcoming.length === 0) {
-      nextDoctor.textContent = "No upcoming appointment";
-      nextDate.textContent = "Book an appointment to get started.";
-      nextReason.textContent = "";
+      nextDoctor.textContent = 'Unavailable';
+      nextDate.textContent = 'Could not load appointment data.';
+      nextReason.textContent = '';
 
-      return;
+      showTableMessage('Could not load dashboard data.');
+
+      console.error('Overview loading failed:', error);
     }
-
-    const appointment = upcoming[0];
-
-    const date = new Date(appointment.date + "T12:00:00");
-
-    const weekday = date.toLocaleDateString("en-GB", {
-      weekday: "long"
-    });
-
-    nextDoctor.textContent = appointment.doctor;
-
-    nextDate.textContent =
-      weekday + ", " +
-      formatDate(appointment.date) +
-      " at " +
-      formatTime(appointment.time);
-
-    nextReason.textContent = appointment.reason;
   }
 
-  /* ===== Logout confirmation ===== */
-  const logoutBtn = document.getElementById("logoutBtn");
-  const logoutDialog = document.getElementById("logoutDialog");
-  const cancelLogout = document.getElementById("cancelLogout");
-  const confirmLogout = document.getElementById("confirmLogout");
+  /* ===== Patient identity ===== */
+  // The overview response does not include a patient name yet.
+  document.getElementById('welcomeTitle').textContent =
+    'Welcome back';
 
-  logoutBtn.addEventListener("click", function () {
+  document.getElementById('patientName').textContent =
+    'Patient';
+
+  document.getElementById('patientInitials').textContent =
+    'P';
+
+  /* ===== Logout dialog preview ===== */
+  const logoutBtn = document.getElementById('logoutBtn');
+  const logoutDialog = document.getElementById('logoutDialog');
+
+  document.getElementById('cancelLogout')
+    .addEventListener('click', function () {
+      logoutDialog.close();
+    });
+
+  logoutBtn.addEventListener('click', function () {
     logoutDialog.showModal();
   });
 
-  cancelLogout.addEventListener("click", function () {
-    logoutDialog.close();
-  });
+  // The existing preview redirect remains separate from real logout.
 
-  confirmLogout.addEventListener("click", function () {
-    // Preview navigation. Connect to the backend logout endpoint
-    // when the login and session workflow is implemented.
-    window.location.href = "../login.html";
-  });
+  /* ===== Initialize ===== */
+  loadOverview();
 
-  /* ===== Initialize dashboard ===== */
-  renderPatientHeader();
-  renderSummary();
-  renderAppointments();
-  renderNextAppointment();
-
-});
+});   

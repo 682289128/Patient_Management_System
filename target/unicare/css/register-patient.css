@@ -53,8 +53,8 @@ a { text-decoration: none; }
 .auth-panel {
   display: flex;
   flex-direction: column;
-  flex: none;
-  width:700px;
+  flex: none; 
+  width:50%;
   padding: 48px 56px;
   background: var(--panel);
   color: #ffffff;
