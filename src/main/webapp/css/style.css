@@ -233,7 +233,7 @@ a { text-decoration: none; }
   content: "";
   position: absolute;
   z-index: 0;
-  width: clamp(350px, 40vw, 550px);
+  width: clamp(450px, 50vw, 750px);
   aspect-ratio: 3 / 2;
   background-repeat: no-repeat;
   background-size: contain;
