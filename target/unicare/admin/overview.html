@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Admin Overview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/admin-overview.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span><img src="../images/logo.png" alt="Unicare logo"></span>
+        Unicare
+      </div>
+
+      <div class="profile-card">
+        <div class="avatar-lg">AD</div>
+        <div class="profile-name">Administrator</div>
+        <div class="profile-role">System Administrator</div>
+      </div>
+
+      <a class="nav-item active" href="overview.html">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>
+        Overview
+      </a>
+      <a class="nav-item" href="approvals.html">
+        <svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>
+        Doctor Approvals
+      </a>
+      <a class="nav-item" href="users.html">
+        <svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 5a3 3 0 010 6M19 14c2 .8 3 2.5 3 5"/></svg>
+        Manage Users
+      </a>
+
+      <div class="spacer"></div>
+
+      <a class="nav-item" id="logoutLink" href="../logout">
+        <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+        Logout
+      </a>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <div class="top">
+        <div>
+          <h1>Overview</h1>
+          <p>System summary and pending tasks.</p>
+        </div>
+        <div class="who">
+          <div class="avatar-sm">AD</div>
+          Administrator
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><small>Total patients</small><b id="statPatients">0</b></div>
+        <div class="stat"><small>Approved doctors</small><b id="statDoctors">0</b></div>
+        <div class="stat"><small>Pending approvals</small><b id="statPending">0</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Pending doctor approvals</h2>
+          <a href="approvals.html">View all</a>
+        </div>
+
+        <div class="table-scroll">
+<table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>License no.</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+    <!-- Logout confirmation card -->
+  <div class="modal" id="logoutModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+      </div>
+      <h2 id="logoutTitle">Log out?</h2>
+      <p>Are you sure you want to log out of your account?</p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="logoutCancel" type="button">Cancel</button>
+        <button class="btn" id="logoutConfirm" type="button">Yes, Log out</button>
+      </div>
+    </div>
+  </div>
+  <script src="../js/admin-overview.js"></script>
+</body>
+</html>

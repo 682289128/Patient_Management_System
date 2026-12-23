@@ -52,7 +52,7 @@ a { text-decoration: none; }
   display: flex;
   flex-direction: column;
   flex: none;
-  width: 560px;
+  width: 700px;
   padding: 48px 56px;
   background: #f3f8fa;
   border-right: 1px solid var(--line);
@@ -124,3 +124,24 @@ a { text-decoration: none; }
   font-size: 14px;
 }
 .form-error[hidden] { display: none; }
+
+/* ===== Back to home link ===== */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.back-link svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.back-link:hover { color: var(--accent-dark); }

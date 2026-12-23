@@ -16,11 +16,11 @@
       <span>Unicare</span>
     </a>
     <nav class="site-nav">
-      <a href="index.html">Home</a>
-      <a href="#">About</a>
-      <a href="#">Features</a>
-      <a href="#">Contact</a>
-      <a class="signin" href="login.html">Sign in</a>
+      <a class="active" href="index.html" data-text="Home">Home</a>
+      <a class="soon-link" href="#" data-text="About">About</a>
+      <a class="soon-link" href="#" data-text="Features">Features</a>
+      <a class="soon-link" href="#" data-text="Contact">Contact</a>
+      <a class="signin" href="login.html" data-text="Sign in">Sign in</a>
     </nav>
   </header>
 
@@ -67,18 +67,28 @@
 
     </div>
 
-    <a class="btn btn-login" href="login.html">Login</a>
+    <a class="btn btn-login" id="mainBtn" href="register-patient.html">Register as Patient</a>
     <div class="register-line">
-      <span id="registerPrompt">New patient? </span><a id="registerLink" href="register-patient.html">Create an account</a>
+      Already have an account? <a href="login.html">Login</a>
     </div>
   </main>
-
+ 
   <!-- Footer -->
   <footer class="site-footer">
     By continuing, you agree to our Terms of Service and Privacy Policy.<br>
     Academic prototype. Demo data only.
   </footer>
-
+  <!-- Coming soon card -->
+  <div class="modal" id="soonModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="soonTitle">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h2 id="soonTitle">Coming Soon</h2>
+      <p id="soonText">This page is coming soon.</p>
+      <button class="btn" id="soonClose" type="button">Got it</button>
+    </div>
+  </div>
   <script src="js/home.js"></script>
 </body>
 </html>

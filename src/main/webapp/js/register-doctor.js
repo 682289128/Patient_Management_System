@@ -4,6 +4,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const errorBox = document.getElementById('formError');
   const successBox = document.getElementById('formSuccess');
   const submitBtn = document.getElementById('submitBtn');
+  const spinner = document.getElementById('loadingSpinner');
+const btnText = document.getElementById('btnText');
+
+function setLoading(loading) {
+  submitBtn.disabled = loading;
+  spinner.hidden = !loading;
+  btnText.textContent = loading
+    ? 'Submitting...'
+    : 'Submit for Approval';
+}
+  
 
   // DEMO MODE: lets you test the page before the register servlet exists.
   // Change this to false when the servlet is ready.
@@ -63,17 +74,17 @@ document.addEventListener('DOMContentLoaded', function () {
           goToDashboard();
         } else {
           showError(result.message || 'Registration failed. Please try again.');
-          submitBtn.disabled = false;
+          setLoading(false);
         }
       })
       .catch(function () {
         showError('Could not reach the server. Please try again.');
-        submitBtn.disabled = false;
+        setLoading(false);
       });
   }
 
   form.addEventListener('submit', function (event) {
-    event.preventDefault();
+    event.preventDefault(); 
     errorBox.hidden = true;
     successBox.hidden = true;
 
@@ -93,13 +104,18 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    submitBtn.disabled = true;   // prevents double submission
+setLoading(true);
 
-    if (USE_DEMO) {
-      showSuccess('Registration submitted (demo). Your account is pending administrator approval.');
-      goToDashboard();
-    } else {
-      realRegister(data);
-    }
+// Allow the spinner to run for 3 seconds before proceeding
+setTimeout(function () {
+
+  if (USE_DEMO) {
+    showSuccess('Registration submitted (demo). Your account is pending administrator approval.');
+    goToDashboard();
+  } else {
+    realRegister(data);
+  }
+
+}, 3000);
   });
 });

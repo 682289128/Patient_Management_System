@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicare | Patient Profile</title>
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/doctor-patient-profile.css">
+</head>
+<body>
+
+  <!-- Icons -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
+
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 3l9 7v11H3z"/>
+    </symbol>
+
+    <symbol id="icon-patients" viewBox="0 0 24 24">
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M2 21c0-5 3-8 7-8s7 3 7 8"/>
+      <path d="M16 3a4 4 0 0 1 0 8M18 14c3 1 4 4 4 7"/>
+    </symbol>
+
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="1"/>
+      <path d="M7 2v6M17 2v6M3 10h18"/>
+    </symbol>
+
+    <symbol id="icon-activity" viewBox="0 0 24 24">
+      <path d="M2 12h5l3-8 4 16 3-8h5"/>
+    </symbol>
+
+    <symbol id="icon-logout" viewBox="0 0 24 24">
+      <path d="M10 3H4v18h6M11 12h10M17 8l4 4-4 4"/>
+    </symbol>
+
+    <symbol id="icon-back" viewBox="0 0 24 24">
+      <path d="M19 12H5M11 6l-6 6 6 6"/>
+    </symbol>
+
+  </svg>
+
+  <div class="dashboard">
+
+    <!-- Doctor sidebar -->
+    <aside class="sidebar">
+
+      <a class="sidebar-brand" href="overview.html">
+        <span class="brand-logo">
+          <img src="../images/logo.png" alt="Unicare logo">
+        </span>
+        <span>Unicare</span>
+      </a>
+
+      <!-- Doctor identity card -->
+      <a class="doctor-card" href="profile.html" title="View my profile">
+        <div class="doctor-avatar" id="sidebarInitials">AB</div>
+        <h2 id="sidebarDoctorName">Dr. Amina Bello</h2>
+        <p id="doctorSpecialty">General Practitioner</p>
+      </a>
+
+      <!-- Doctor navigation -->
+      <nav class="sidebar-nav" aria-label="Doctor navigation">
+
+        <a class="nav-link" href="overview.html">
+          <svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>
+          <span>Overview</span>
+        </a>
+
+        <a class="nav-link active" href="patients.html" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#icon-patients"></use></svg>
+          <span>Patients</span>
+        </a>
+
+        <a class="nav-link" href="appointments.html">
+          <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+          <span>Appointments</span>
+        </a>
+
+        <a class="nav-link" href="records.html">
+          <svg class="icon" aria-hidden="true"><use href="#icon-activity"></use></svg>
+          <span>Consultation Records</span>
+        </a>
+
+      </nav>
+
+      <!-- Logout -->
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-link" id="logoutBtn">
+          <svg class="icon" aria-hidden="true"><use href="#icon-logout"></use></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      <!-- Page header -->
+      <header class="page-header">
+
+        <div class="header-text">
+          <a class="back-link" href="patients.html">
+            <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+            Back to patients
+          </a>
+          <h1>Patient Profile</h1>
+          <p id="headerSubtitle">Loading patient...</p>
+        </div>
+
+        <div class="header-actions">
+
+          <a class="add-note-btn" id="addNoteBtn" href="records.html">
+            Add Consultation Note
+          </a>
+
+          <div class="doctor-identity">
+            <div class="header-avatar" id="headerInitials">AB</div>
+            <span class="doctor-name" id="headerDoctorName">Dr. Amina Bello</span>
+          </div>
+
+        </div>
+
+      </header>
+
+      <!-- Patient not found -->
+      <section class="not-found" id="notFound" role="alert" hidden>
+        <h2>Patient not found</h2>
+        <p>We could not find this patient. Go back to the list and choose a patient again.</p>
+        <a class="primary-btn" href="patients.html">Back to patients</a>
+      </section>
+
+      <!-- Profile content -->
+      <div class="profile-layout" id="profileContent" hidden>
+
+        <!-- Left: summary card -->
+        <section class="card summary-card" aria-label="Patient summary">
+
+          <div class="summary-top">
+            <div class="patient-avatar" id="patientAvatar">GO</div>
+            <h2 id="patientName">Grace Okafor</h2>
+            <p class="patient-id" id="patientId">PT-0001</p>
+            <span class="status active" id="patientStatus">Active</span>
+          </div>
+
+          <dl class="detail-list">
+            <div class="detail-row">
+              <dt>Age / Gender</dt>
+              <dd id="summaryAgeGender"></dd>
+            </div>
+            <div class="detail-row">
+              <dt>Email</dt>
+              <dd id="summaryEmail"></dd>
+            </div>
+            <div class="detail-row">
+              <dt>Last visit</dt>
+              <dd id="summaryLastVisit"></dd>
+            </div>
+            <div class="detail-row">
+              <dt>Registered</dt>
+              <dd id="summaryRegistered"></dd>
+            </div>
+          </dl>
+
+        </section>
+
+        <!-- Right column -->
+        <div class="profile-main">
+
+          <!-- Patient details (read-only) -->
+          <section class="card" aria-labelledby="detailsTitle">
+
+            <div class="card-head">
+              <div>
+                <h2 id="detailsTitle">Patient Details</h2>
+                <p class="card-sub">Personal details are managed by the patient.</p>
+              </div>
+              <span class="pill">Read-only</span>
+            </div>
+
+            <dl class="detail-list wide">
+              <div class="detail-row">
+                <dt>Full name</dt>
+                <dd id="detailName"></dd>
+              </div>
+              <div class="detail-row">
+                <dt>Date of birth</dt>
+                <dd id="detailDob"></dd>
+              </div>
+              <div class="detail-row">
+                <dt>Phone number</dt>
+                <dd id="detailPhone"></dd>
+              </div>
+              <div class="detail-row">
+                <dt>Home address</dt>
+                <dd id="detailAddress"></dd>
+              </div>
+              <div class="detail-row">
+                <dt>Emergency contact</dt>
+                <dd id="detailEmergency"></dd>
+              </div>
+            </dl>
+
+          </section>
+
+          <!-- Send a note -->
+          <section class="card note-card" aria-labelledby="noteTitle">
+
+            <h2 id="noteTitle">Send a note to Grace</h2>
+
+            <form id="noteForm" novalidate>
+
+              <label for="noteText" class="sr-only">Note for the patient</label>
+
+              <textarea id="noteText"
+                        class="note-input"
+                        maxlength="500"
+                        rows="4"
+                        placeholder="Write a short note, e.g. follow-up advice or a reminder"></textarea>
+
+              <div class="note-footer">
+
+                <div class="note-actions">
+                  <button type="submit" class="primary-btn">Send Note</button>
+                  <span class="note-feedback" id="noteFeedback" role="status"></span>
+                </div>
+
+                <span class="note-count" id="noteCount">0 / 500</span>
+
+              </div>
+
+            </form>
+
+          </section>
+
+          <!-- Recent consultations -->
+          <section class="card" aria-labelledby="consultTitle">
+
+            <div class="card-head">
+              <h2 id="consultTitle">Recent consultations</h2>
+              <a class="text-link" id="viewAllLink" href="records.html">View all</a>
+            </div>
+
+            <div class="table-wrap">
+              <table class="consult-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Diagnosis</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="consultBody">
+                  <!-- JavaScript creates consultation rows -->
+                </tbody>
+              </table>
+            </div>
+
+            <p class="empty-message" id="consultEmpty" hidden>
+              No consultations recorded yet.
+            </p>
+
+          </section>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Logout confirmation -->
+  <dialog class="page-dialog" id="logoutDialog">
+
+    <h2>Logout</h2>
+    <p>Are you sure you want to log out?</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="secondary-btn" id="cancelLogout">Cancel</button>
+      <button type="button" class="primary-btn" id="confirmLogout">Logout</button>
+    </div>
+
+  </dialog>
+
+  <script src="../js/doctor-patient-profile.js"></script>
+
+</body>
+</html>

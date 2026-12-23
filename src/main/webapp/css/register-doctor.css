@@ -9,7 +9,7 @@
   --accent: #0f9e8e;
   --accent-dark: #0b7a6e;
   --accent-tint: #e3f5f2;
-  --navy: #12263f;
+  --navy: #12263f; 
   --card: #ffffff;
   --text: #12263f;
   --muted: #46586b;
@@ -134,3 +134,47 @@ a { text-decoration: none; }
 .form-success { background: var(--accent-tint); color: var(--accent-dark); }
 .form-error[hidden],
 .form-success[hidden] { display: none; }
+
+/* ===== Back to home link ===== */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.back-link svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.back-link:hover { color: var(--accent-dark); }
+
+/* ===== Button loading spinner ===== */
+.spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: -3px;
+}
+
+.spinner[hidden] {
+  display: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
