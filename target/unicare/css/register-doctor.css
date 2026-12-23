@@ -155,3 +155,26 @@ a { text-decoration: none; }
   stroke-linejoin: round;
 }
 .back-link:hover { color: var(--accent-dark); }
+
+/* ===== Button loading spinner ===== */
+.spinner {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-right: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: -3px;
+}
+
+.spinner[hidden] {
+  display: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
