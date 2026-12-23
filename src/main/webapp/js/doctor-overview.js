@@ -15,11 +15,13 @@ document.addEventListener('DOMContentLoaded', function () {
     completedThisWeek: 19
   };
 
-  /* ===== Demo appointments ===== */
+  /* ===== Demo appointments =====
+     patientId must match the patient IDs used on the Patients page
+     and in patient-profile.js (PT-0001, PT-0002, ...). */
   const appointments = [
     {
       id: 1,
-      patientId: 1,
+      patientId: 'PT-0001',
       patient: 'Grace Okafor',
       date: '2026-12-18',
       time: '10:30',
@@ -27,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     {
       id: 2,
-      patientId: 2,
+      patientId: 'PT-0002',
       patient: 'John Kamau',
       date: '2026-12-18',
       time: '11:15',
@@ -35,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     {
       id: 3,
-      patientId: 3,
+      patientId: 'PT-0003',
       patient: 'Mary Adeyemi',
       date: '2026-12-18',
       time: '13:00',
@@ -43,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     {
       id: 4,
-      patientId: 4,
+      patientId: 'PT-0004',
       patient: 'David Mwangi',
       date: '2026-12-19',
       time: '09:30',
@@ -51,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function () {
     },
     {
       id: 5,
-      patientId: 5,
+      patientId: 'PT-0006',
       patient: 'Peter Otieno',
       date: '2026-12-18',
       time: '15:00',
@@ -366,8 +368,10 @@ document.addEventListener('DOMContentLoaded', function () {
       createDetailRow('Status', appointment.status)
     );
 
+    // Opens THIS patient's profile (for example patient-profile.html?id=PT-0001)
     openPatientProfile.href =
-      'patient-profile.html?id=' + appointment.patientId;
+      'patient-profile.html?id=' +
+      encodeURIComponent(appointment.patientId);
 
     patientDialog.showModal();
   }

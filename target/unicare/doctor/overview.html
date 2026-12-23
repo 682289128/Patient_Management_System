@@ -52,7 +52,7 @@
       </a>
 
       <!-- Doctor identity card -->
-      <section class="doctor-card">
+      <a class="doctor-card" href="profile.html" title="View my profile">
 
         <div class="doctor-avatar" id="sidebarInitials">
           AB
@@ -62,7 +62,7 @@
 
         <p id="doctorSpecialty">General Practitioner</p>
 
-      </section>
+      </a>
 
       <!-- Doctor navigation -->
       <nav class="sidebar-nav" aria-label="Doctor navigation">
@@ -248,7 +248,7 @@
       </button>
 
       <a class="primary-btn" id="openPatientProfile"
-         href="patient-profile.html">
+         link.href = 'patient-profile.html?id=' + encodeURIComponent(patient.patientId);>
         View Patient Profile
       </a>
 

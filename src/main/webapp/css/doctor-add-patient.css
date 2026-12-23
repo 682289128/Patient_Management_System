@@ -604,3 +604,11 @@ select:focus-visible {
   }
 
 }
+/* ===== Clickable doctor card (opens the profile page) ===== */
+a.doctor-card {
+  cursor: pointer;
+}
+
+a.doctor-card:hover {
+  background: rgba(255, 255, 255, 0.16);
+}

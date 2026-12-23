@@ -17,10 +17,10 @@
         <span class="auth-logo"><img src="images/logo.png" alt="Unicare logo"></span>
         Unicare
       </a>
-
+ 
       <div class="auth-hero">
         <div class="auth-tag">PATIENT REGISTRATION</div>
-        <h2>Book care in minutes.</h2>
+        <h2>Book Appointment in minutes.</h2>
         <p>Create your account to schedule visits and view your records.</p>
       </div>
 
@@ -29,7 +29,11 @@
 
     <!-- Right form area -->
     <section class="auth-form-wrap">
-      <div class="auth-box">
+            <div class="auth-box">
+        <a class="back-link" href="index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Back to home
+        </a>
         <h1>Create your patient account</h1>
         <p class="auth-sub">Register to book appointments and view your records.</p>
 
@@ -81,7 +85,10 @@
             </div>
           </div>
 
-          <button type="submit" id="submitBtn" class="btn btn-block">Create Account</button>
+<button type="submit" id="submitBtn" class="btn btn-block">
+  <span id="loadingSpinner" class="spinner" hidden></span>
+  <span id="btnText">Create Account</span>
+</button>
         </form>
 
         <div class="auth-alt">
