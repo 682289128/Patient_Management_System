@@ -4,6 +4,9 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+  const LOGIN_PAGE = '../login.html';
+  const REFRESH_MS = 5000;               // how often the page checks for new data
+
   const upcomingCount = document.getElementById('upcomingCount');
   const completedCount = document.getElementById('completedCount');
   const recordsCount = document.getElementById('recordsCount');
@@ -14,6 +17,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const nextDoctor = document.getElementById('nextDoctor');
   const nextDate = document.getElementById('nextDate');
   const nextReason = document.getElementById('nextReason');
+
+  let lastSnapshot = null;               // the data last drawn (used to skip redraws when nothing changed)
 
   /* ===== Format appointment date ===== */
   function formatDateTime(value) {
@@ -60,28 +65,38 @@ document.addEventListener('DOMContentLoaded', function () {
     appointmentsBody.appendChild(row);
   }
 
-  /* ===== Display next appointment ===== */
-  function renderNextAppointment(appointment) {
+/* ===== Display next appointment ===== */
+function renderNextAppointment(appointment) {
 
-    if (!appointment) {
+  if (!appointment) {
+    nextDoctor.textContent = 'No upcoming appointment';
+    nextDate.textContent = 'Book an appointment to get started.';
+    nextReason.textContent = '';
+    return;
+  }
 
-      nextDoctor.textContent = 'No upcoming appointment';
-      nextDate.textContent = 'Book an appointment to get started.';
-      nextReason.textContent = '';
+  const formatted =
+    formatDateTime(appointment.appointmentDatetime);
 
-      showTableMessage('No upcoming appointments.');
+  nextDoctor.textContent = appointment.doctorName;
+  nextDate.textContent = formatted.full;
+  nextReason.textContent = appointment.reason || '';
+}
 
-      return;
-    }
+/* ===== Display all upcoming appointments ===== */
+function renderAppointments(appointments) {
+
+  appointmentsBody.replaceChildren();
+
+  if (!appointments || appointments.length === 0) {
+    showTableMessage('No upcoming appointments.');
+    return;
+  }
+
+  appointments.forEach(function (appointment) {
 
     const formatted =
       formatDateTime(appointment.appointmentDatetime);
-
-    nextDoctor.textContent = appointment.doctorName;
-    nextDate.textContent = formatted.full;
-    nextReason.textContent = appointment.reason || '';
-
-    appointmentsBody.replaceChildren();
 
     const row = document.createElement('tr');
 
@@ -95,8 +110,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const cell = document.createElement('td');
       cell.textContent = value;
-
       row.appendChild(cell);
+
     });
 
     const statusCell = document.createElement('td');
@@ -112,30 +127,22 @@ document.addEventListener('DOMContentLoaded', function () {
     row.appendChild(statusCell);
 
     appointmentsBody.appendChild(row);
-  }
 
-  /* ===== Load dashboard from Java ===== */
-  async function loadOverview() {
+  });
+}
 
-    upcomingCount.textContent = '...';
-    completedCount.textContent = '...';
-    recordsCount.textContent = '...';
-
-    showTableMessage('Loading appointments...');
-
-    nextDoctor.textContent = 'Loading...';
-    nextDate.textContent = '';
-    nextReason.textContent = '';
+  /* ===== Live dashboard: loads now, then every few seconds ===== */
+  async function refreshOverview() {
 
     try {
 
-      const response = await fetch('../api/patient/overview');
+      const data = await Live.getJson('../api/patient/overview', LOGIN_PAGE);
 
-      if (!response.ok) {
-        throw new Error('Overview request failed.');
+      const snapshot = JSON.stringify(data);
+      if (snapshot === lastSnapshot) {
+        return;                          // nothing changed, leave the screen alone
       }
-
-      const data = await response.json();
+      lastSnapshot = snapshot;
 
       upcomingCount.textContent = data.upcomingCount;
       completedCount.textContent = data.completedCount;
@@ -143,49 +150,142 @@ document.addEventListener('DOMContentLoaded', function () {
 
       renderNextAppointment(data.nextAppointment);
 
+renderAppointments(data.upcomingAppointments);
+
     } catch (error) {
 
-      upcomingCount.textContent = '—';
-      completedCount.textContent = '—';
-      recordsCount.textContent = '—';
-
-      nextDoctor.textContent = 'Unavailable';
-      nextDate.textContent = 'Could not load appointment data.';
-      nextReason.textContent = '';
-
-      showTableMessage('Could not load dashboard data.');
+      if (error.message === 'Session ended') return;
 
       console.error('Overview loading failed:', error);
+
+      // Show an error only if nothing has been drawn yet.
+      // Later failures keep what is already on screen.
+      if (lastSnapshot === null) {
+
+        upcomingCount.textContent = '—';
+        completedCount.textContent = '—';
+        recordsCount.textContent = '—';
+
+        nextDoctor.textContent = 'Unavailable';
+        nextDate.textContent = 'Could not load appointment data.';
+        nextReason.textContent = '';
+
+        showTableMessage('Could not load dashboard data.');
+      }
     }
   }
 
-  /* ===== Patient identity ===== */
-  // The overview response does not include a patient name yet.
-  document.getElementById('welcomeTitle').textContent =
-    'Welcome back';
+  /* ===== Patient identity and welcome message ===== */
+  function getInitials(name) {
+    return name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (part) { return part.charAt(0).toUpperCase(); })
+      .join('');
+  }
 
-  document.getElementById('patientName').textContent =
-    'Patient';
+  function showWelcomeCard(firstName) {
 
-  document.getElementById('patientInitials').textContent =
-    'P';
+    const card = document.createElement('div');
+    card.className = 'welcome-card';
+    card.setAttribute('role', 'status');
 
-  /* ===== Logout dialog preview ===== */
+    const title = document.createElement('h2');
+    title.textContent = 'Welcome to Unicare, ' + firstName + '!';
+
+    const text = document.createElement('p');
+    text.textContent =
+      'Your account is ready. Here you can book appointments, keep your ' +
+      'profile up to date, and view your medical records. A good first ' +
+      'step is to book your first appointment.';
+
+    const actions = document.createElement('div');
+    actions.className = 'welcome-actions';
+
+    const bookLink = document.createElement('a');
+    bookLink.className = 'welcome-btn';
+    bookLink.href = 'book-appointment.html';
+    bookLink.textContent = 'Book my first appointment';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'welcome-btn ghost';
+    closeBtn.textContent = 'Maybe later';
+
+    function removeCard() {
+      if (!card.parentNode || card.classList.contains('leaving')) return;
+      card.classList.add('leaving');                  // plays the fade-out animation
+      setTimeout(function () {
+        if (card.parentNode) card.parentNode.removeChild(card);
+      }, 300);
+    }
+
+    closeBtn.addEventListener('click', removeCard);
+    setTimeout(removeCard, 20000);       // it also goes away by itself
+
+    actions.appendChild(bookLink);
+    actions.appendChild(closeBtn);
+
+    card.appendChild(title);
+    card.appendChild(text);
+    card.appendChild(actions);
+
+    document.body.appendChild(card);
+  }
+
+  function showIdentity(me) {
+
+    const fullName = me.fullName || 'Patient';
+    const firstName = fullName.trim().split(/\s+/)[0];
+
+    document.getElementById('patientName').textContent = fullName;
+    document.getElementById('patientInitials').textContent = getInitials(fullName);
+
+    document.getElementById('welcomeTitle').textContent =
+      firstName + (me.isNewAccount ? ', welcome to Unicare' : ', welcome back');
+
+    if (me.isNewAccount) {
+      showWelcomeCard(firstName);
+    }
+  }
+
+  // Asked once when the page opens (GET /api/patient/me).
+  // The server tells us only once that this is a brand-new account.
+  Live.getJson('../api/patient/me', LOGIN_PAGE)
+    .then(showIdentity)
+    .catch(function (error) {
+      if (error.message === 'Session ended') return;
+      document.getElementById('welcomeTitle').textContent = 'Welcome back';
+      console.error('Could not load patient identity:', error);
+    });
+
+  /* ===== Logout ===== */
   const logoutBtn = document.getElementById('logoutBtn');
   const logoutDialog = document.getElementById('logoutDialog');
+  const confirmLogout = document.getElementById('confirmLogout');
+
+  logoutBtn.addEventListener('click', function () {
+    logoutDialog.showModal();
+  });
 
   document.getElementById('cancelLogout')
     .addEventListener('click', function () {
       logoutDialog.close();
     });
 
-  logoutBtn.addEventListener('click', function () {
-    logoutDialog.showModal();
-  });
+  if (confirmLogout) {
+    // Ends the session on the server (POST /api/auth/logout), then goes to the login page
+    confirmLogout.addEventListener('click', function () {
+      confirmLogout.disabled = true;
+      fetch('../api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+        .catch(function () { })             // leave the page even if the request fails
+        .then(function () { window.location.replace(LOGIN_PAGE); });
+    });
+  }
 
-  // The existing preview redirect remains separate from real logout.
+  /* ===== Start live updates ===== */
+  Live.every(refreshOverview, REFRESH_MS);
 
-  /* ===== Initialize ===== */
-  loadOverview();
-
-});   
+});

@@ -59,12 +59,11 @@
         </div>
       </div>
 
-      <div class="bar">
-        <button class="pill on" data-status="PENDING">Pending</button>
-        <button class="pill" data-status="APPROVED">Approved</button>
-        <button class="pill" data-status="REJECTED">Rejected</button>
-      </div>
-
+<div class="bar">
+  <button class="pill on" data-status="ALL">All</button>
+  <button class="pill" data-status="APPROVED">Approved</button>
+  <button class="pill" data-status="REJECTED">Rejected</button>
+</div>
       <div class="card">
         <div class="table-scroll">
 <table>
@@ -100,7 +99,48 @@
       </div>
     </div>
   </div>
+    <!-- ===== Doctor Review Confirmation ===== -->
+<dialog class="page-dialog" id="reviewDialog">
 
+  <div class="success-check" aria-hidden="true">
+    <svg viewBox="0 0 52 52">
+      <circle cx="26" cy="26" r="24"/>
+      <path d="M15 27l8 8 15-17"/>
+    </svg>
+  </div>
+
+  <h2 id="reviewTitle">Doctor approved</h2>
+
+  <p id="reviewMessage"></p>
+
+  <div class="dialog-actions">
+    <button type="button" class="btn" id="closeReview">
+      Close
+    </button>
+  </div>
+
+</dialog>
+<!-- ===== Confirm Doctor Rejection ===== -->
+<dialog class="page-dialog" id="rejectDialog">
+
+  <h2>Reject registration?</h2>
+
+  <p id="rejectMessage"></p>
+
+  <div class="dialog-actions">
+
+    <button type="button" class="btn-cancel" id="cancelReject">
+      Cancel
+    </button>
+
+    <button type="button" class="btn btn-reject" id="confirmReject">
+      Reject
+    </button>
+
+  </div>
+
+</dialog>
+    <script src="../js/live.js"></script>
   <script src="../js/admin-approvals.js"></script>
 </body>
 </html>

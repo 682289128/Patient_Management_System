@@ -32,29 +32,39 @@ public class LoginServlet extends HttpServlet {
         String password = request.getParameter("password");
         email = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
 
-        if (!EMAIL_PATTERN.matcher(email).matches() || password == null || password.isEmpty()) {
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
             sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Enter a valid email address and password.");
+                    "email", "Enter a valid email address.");
+            return;
+        }
+        if (password == null || password.isEmpty()) {
+            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
+                    "password", "Enter your password.");
             return;
         }
 
         try {
             AuthDAO.LoginAccount account = authDAO.findLoginAccount(email);
-            if (account == null || !PasswordUtil.checkPassword(password, account.passwordHash())) {
+            if (account == null) {
                 sendError(response, HttpServletResponse.SC_UNAUTHORIZED,
-                        "Invalid email or password.");
+                        "email", "No account was found with this email address.");
+                return;
+            }
+            if (!PasswordUtil.checkPassword(password, account.passwordHash())) {
+                sendError(response, HttpServletResponse.SC_UNAUTHORIZED,
+                        "password", "Incorrect password.");
                 return;
             }
 
             if (!"ACTIVE".equals(account.status())) {
                 sendError(response, HttpServletResponse.SC_FORBIDDEN,
-                        statusMessage(account.status(), account.role()));
+                        null, statusMessage(account.status(), account.role()));
                 return;
             }
 
             if (("PATIENT".equals(account.role()) && account.patientId() == null)
                     || ("DOCTOR".equals(account.role()) && account.doctorId() == null)) {
-                sendError(response, HttpServletResponse.SC_FORBIDDEN,
+                sendError(response, HttpServletResponse.SC_FORBIDDEN, null,
                         "Your account profile is incomplete. Please contact an administrator.");
                 return;
             }
@@ -94,10 +104,11 @@ public class LoginServlet extends HttpServlet {
         };
     }
 
-    private void sendError(HttpServletResponse response, int status, String message)
+    private void sendError(HttpServletResponse response, int status, String field, String message)
             throws IOException {
         response.setStatus(status);
+        String fieldJson = field == null ? "" : ",\"field\":" + JsonUtil.quote(field);
         JsonUtil.sendJson(response,
-                "{\"success\":false,\"message\":" + JsonUtil.quote(message) + "}");
+                "{\"success\":false" + fieldJson + ",\"message\":" + JsonUtil.quote(message) + "}");
     }
 }

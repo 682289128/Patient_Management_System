@@ -5,63 +5,23 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* ===== Demo patient ===== */
-  const patient = {
-    fullName: 'Grace Okafor'
-  };
+  /* ===== Backend endpoints ===== */
 
-  /* ===== Demo consultation records ===== */
-  const records = [
-    {
-      id: 1,
-      date: '2026-12-02',
-      doctor: 'Dr. Amina Bello',
-      diagnosis: 'Viral flu',
-      shortNotes: 'Rest, fluids, and paracetamol',
-      notes:
-        'Patient presented with fever and cough for three days. ' +
-        'Advised rest, plenty of fluids, and paracetamol. ' +
-        'Return if symptoms persist beyond one week.',
-      nextSteps: [
-        'Follow the instructions shared during the visit.',
-        'Return for review if symptoms persist beyond one week.'
-      ]
-    },
-    {
-      id: 2,
-      date: '2026-11-10',
-      doctor: 'Dr. Samuel Mensah',
-      diagnosis: 'Mild hypertension',
-      shortNotes: 'Reduce salt; recheck in 4 weeks',
-      notes:
-        'Blood pressure was reviewed during the consultation. ' +
-        'The doctor documented dietary advice and requested ' +
-        'a follow-up blood pressure review in four weeks.',
-      nextSteps: [
-        'Follow the dietary advice provided by the doctor.',
-        'Attend the follow-up review in four weeks.'
-      ]
-    },
-    {
-      id: 3,
-      date: '2026-10-28',
-      doctor: 'Dr. Amina Bello',
-      diagnosis: 'Seasonal allergy',
-      shortNotes: 'Antihistamine for 7 days',
-      notes:
-        'Patient reported seasonal allergy symptoms. ' +
-        'The doctor documented a treatment plan and advised ' +
-        'the patient to return if symptoms continued.',
-      nextSteps: [
-        'Follow the treatment plan provided during the visit.',
-        'Arrange a review if symptoms continue.'
-      ]
-    }
-  ];
+  const API = '../api/patient/records';
+  const PROFILE_API = '../api/patient/profile';
+
+  /* ===== Patient and records ===== */
+
+  let patient = {};
+  let records = [];
 
   /* ===== Page elements ===== */
+
   const recordsBody =
     document.getElementById('recordsBody');
+
+  const recordsFeedback =
+    document.getElementById('recordsFeedback');
 
   const recordDialog =
     document.getElementById('recordDialog');
@@ -78,30 +38,97 @@ document.addEventListener('DOMContentLoaded', function () {
   const closeRecord =
     document.getElementById('closeRecord');
 
+  /* ===== Backend request ===== */
+
+  async function requestData(url, options = {}) {
+
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...options
+    });
+
+    if (response.status === 401 ||
+        response.status === 403) {
+
+      window.location.href = '../login.html';
+
+      throw new Error('Please log in again.');
+    }
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+
+      throw new Error(
+        data.message || 'Something went wrong.'
+      );
+    }
+
+    return data;
+  }
+
+  /* ===== Feedback ===== */
+
+  function showFeedback(message, isError = false) {
+
+    recordsFeedback.textContent = message;
+    recordsFeedback.hidden = false;
+
+    recordsFeedback.classList.toggle(
+      'error', isError
+    );
+
+    recordsFeedback.classList.toggle(
+      'success', !isError
+    );
+  }
+
+  function hideFeedback() {
+
+    recordsFeedback.hidden = true;
+    recordsFeedback.textContent = '';
+  }
+
   /* ===== Patient initials ===== */
+
   function getInitials(name) {
-    return name.trim()
+
+    return (name || '')
+      .trim()
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) {
         return part.charAt(0).toUpperCase();
       })
-      .join('');
+      .join('') || '--';
   }
 
   /* ===== Patient header ===== */
-  function renderPatient() {
-    document.getElementById('patientName').textContent =
-      patient.fullName;
 
-    document.getElementById('patientInitials').textContent =
-      getInitials(patient.fullName);
+  function renderPatient() {
+
+    document.getElementById('patientName')
+      .textContent = patient.fullName || 'Patient';
+
+    document.getElementById('patientInitials')
+      .textContent = getInitials(patient.fullName);
   }
 
   /* ===== Format date ===== */
+
   function formatDate(value) {
-    const date = new Date(value + 'T12:00:00');
+
+    if (!value) return 'Not provided';
+
+    const datePart = String(value).substring(0, 10);
+
+    const date = new Date(datePart + 'T12:00:00');
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Not provided';
+    }
 
     return date.toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -110,29 +137,56 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  /* ===== Sort records by date ===== */
+  /* ===== Sort records ===== */
+
   function getSortedRecords() {
+
     return records.slice().sort(function (a, b) {
-      return b.date.localeCompare(a.date);
+
+      const dateOrder =
+        String(b.date).localeCompare(String(a.date));
+
+      return dateOrder || b.id - a.id;
     });
   }
 
+  /* ===== Short notes for table ===== */
+
+  function getShortNotes(notes) {
+
+    if (!notes) return 'No notes';
+
+    const cleanNotes = notes.replace(/\s+/g, ' ').trim();
+
+    if (cleanNotes.length <= 65) {
+      return cleanNotes;
+    }
+
+    return cleanNotes.substring(0, 65) + '…';
+  }
+
   /* ===== Create table cell ===== */
+
   function createCell(value) {
+
     const cell = document.createElement('td');
 
-    cell.textContent = value;
+    cell.textContent = value || '—';
 
     return cell;
   }
 
   /* ===== Create record row ===== */
-  function createRecordRow(record) {
+
+  function createRecordRow(record, index) {
+
     const row = document.createElement('tr');
 
+    row.style.setProperty('--row-index', index);
+
     row.appendChild(
-      createCell(formatDate(record.date)
-    ));
+      createCell(formatDate(record.date))
+    );
 
     row.appendChild(
       createCell(record.doctor)
@@ -143,10 +197,11 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
     row.appendChild(
-      createCell(record.shortNotes)
+      createCell(getShortNotes(record.notes))
     );
 
     /* View button */
+
     const actionCell = document.createElement('td');
 
     const viewBtn = document.createElement('button');
@@ -170,35 +225,52 @@ document.addEventListener('DOMContentLoaded', function () {
     return row;
   }
 
+  /* ===== Empty or loading table ===== */
+
+  function showTableMessage(message) {
+
+    recordsBody.replaceChildren();
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 5;
+    cell.className = 'empty-row';
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    recordsBody.appendChild(row);
+  }
+
   /* ===== Render records table ===== */
+
   function renderRecords() {
+
     recordsBody.replaceChildren();
 
     const sortedRecords = getSortedRecords();
 
     if (sortedRecords.length === 0) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
 
-      cell.colSpan = 5;
-      cell.className = 'empty-row';
-      cell.textContent = 'No consultation records available.';
-
-      row.appendChild(cell);
-      recordsBody.appendChild(row);
+      showTableMessage(
+        'No consultation records available yet.'
+      );
 
       return;
     }
 
-    sortedRecords.forEach(function (record) {
+    sortedRecords.forEach(function (record, index) {
+
       recordsBody.appendChild(
-        createRecordRow(record)
+        createRecordRow(record, index)
       );
     });
   }
 
   /* ===== Latest consultation ===== */
+
   function renderLatestConsultation() {
+
     const sortedRecords = getSortedRecords();
 
     const latestDate =
@@ -214,6 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('latestNotes');
 
     if (sortedRecords.length === 0) {
+
       latestDate.textContent = '—';
       latestDoctor.textContent = '—';
       latestDiagnosis.textContent = '—';
@@ -226,14 +299,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const latest = sortedRecords[0];
 
-    latestDate.textContent = formatDate(latest.date);
-    latestDoctor.textContent = latest.doctor;
-    latestDiagnosis.textContent = latest.diagnosis;
-    latestNotes.textContent = latest.notes;
+    latestDate.textContent =
+      formatDate(latest.date);
+
+    latestDoctor.textContent =
+      latest.doctor || 'Not provided';
+
+    latestDiagnosis.textContent =
+      latest.diagnosis || 'Not provided';
+
+    latestNotes.textContent =
+      latest.notes || 'No additional notes.';
   }
 
   /* ===== Create detail row ===== */
+
   function createDetailRow(label, value) {
+
     const row = document.createElement('div');
     row.className = 'detail-row';
 
@@ -241,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function () {
     title.textContent = label;
 
     const description = document.createElement('dd');
-    description.textContent = value;
+    description.textContent = value || 'Not provided';
 
     row.appendChild(title);
     row.appendChild(description);
@@ -250,7 +332,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ===== Open consultation record ===== */
+
   function openRecord(id) {
+
     const record = records.find(function (item) {
       return item.id === id;
     });
@@ -272,19 +356,41 @@ document.addEventListener('DOMContentLoaded', function () {
       createDetailRow('Diagnosis', record.diagnosis)
     );
 
+    recordDetails.appendChild(
+      createDetailRow(
+        'Follow-up date',
+        record.followUpDate
+          ? formatDate(record.followUpDate)
+          : 'Not scheduled'
+      )
+    );
+
     recordNotes.textContent =
       record.notes || 'No additional notes.';
 
-    const steps = record.nextSteps || [];
+    /* Next steps */
+
+    const steps = (record.nextSteps || '')
+      .split(/\r?\n/)
+      .map(function (step) {
+        return step.trim();
+      })
+      .filter(Boolean);
 
     if (steps.length === 0) {
+
       const item = document.createElement('li');
+
       item.textContent = 'No next steps provided.';
 
       recordNextSteps.appendChild(item);
+
     } else {
+
       steps.forEach(function (step) {
+
         const item = document.createElement('li');
+
         item.textContent = step;
 
         recordNextSteps.appendChild(item);
@@ -295,11 +401,51 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ===== Close record ===== */
+
   closeRecord.addEventListener('click', function () {
     recordDialog.close();
   });
 
+  /* ===== Load records from MySQL ===== */
+
+  async function loadRecords() {
+
+    hideFeedback();
+
+    showTableMessage('Loading medical records...');
+
+    try {
+
+      const data = await requestData(API);
+
+      patient = data.patient;
+      records = data.records || [];
+
+      renderPatient();
+      renderRecords();
+      renderLatestConsultation();
+
+    } catch (err) {
+
+      showTableMessage(
+        'Unable to load medical records.'
+      );
+
+      showFeedback(err.message, true);
+
+      document.getElementById('patientName')
+        .textContent = 'Patient';
+
+      document.getElementById('patientInitials')
+        .textContent = '--';
+
+      document.getElementById('latestNotes')
+        .textContent = 'Consultation unavailable.';
+    }
+  }
+
   /* ===== Logout confirmation ===== */
+
   const logoutBtn =
     document.getElementById('logoutBtn');
 
@@ -320,14 +466,46 @@ document.addEventListener('DOMContentLoaded', function () {
     logoutDialog.close();
   });
 
-  confirmLogout.addEventListener('click', function () {
-    // Preview navigation.
-    window.location.href = '../login.html';
+  confirmLogout.addEventListener('click', async function () {
+
+    confirmLogout.disabled = true;
+    cancelLogout.disabled = true;
+
+    confirmLogout.textContent = 'Logging out...';
+
+    try {
+
+      const body = new URLSearchParams();
+
+      body.set('action', 'logout');
+
+      await requestData(PROFILE_API, {
+        method: 'POST',
+        body: body
+      });
+
+      window.location.href = '../login.html';
+
+    } catch (err) {
+
+      logoutDialog.close();
+
+      showFeedback(
+        'Logout failed. Please try again.',
+        true
+      );
+
+    } finally {
+
+      confirmLogout.disabled = false;
+      cancelLogout.disabled = false;
+
+      confirmLogout.textContent = 'Logout';
+    }
   });
 
   /* ===== Initialize page ===== */
-  renderPatient();
-  renderRecords();
-  renderLatestConsultation();
+
+  loadRecords();
 
 });

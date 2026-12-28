@@ -107,6 +107,12 @@
           </svg>
           <span>My Medical Records</span>
         </a>
+        <a class="nav-link" href="message.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4z"/>
+          </svg>
+          <span>Messages</span>
+        </a>
 
       </nav>
 
@@ -135,8 +141,8 @@
         </div>
 
         <div class="patient-identity">
-          <div class="patient-avatar" id="headerInitials">GO</div>
-          <span class="patient-name" id="headerName">Grace Okafor</span>
+<div class="patient-avatar" id="headerInitials">--</div>
+<span class="patient-name" id="headerName">Loading...</span>
         </div>
 
       </header>
@@ -151,10 +157,11 @@
 
 <div class="profile-photo-wrap">
 
-  <div class="profile-avatar" id="profileAvatar">
-    <span id="profileInitials">GO</span>
-    <img id="profileImage" alt="Patient profile picture" hidden>
-  </div>
+<div class="profile-avatar" id="profileAvatar">
+  <span id="profileInitials">--</span>
+  <img id="profileImage"
+       alt="Patient profile picture" hidden>
+</div>
 
   <button type="button" class="photo-edit-btn"
           id="changePhotoBtn" aria-label="Change profile picture">
@@ -164,8 +171,8 @@
     </svg>
   </button>
 
-  <input type="file" id="profilePhotoInput"
-         accept="image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="profilePhotoInput"
+       accept="image/jpeg,image/png" hidden>
 
 </div>
 
@@ -176,34 +183,34 @@
 
 <p class="photo-feedback" id="photoFeedback" role="status" hidden></p>
 
-            <h2 id="profileName">Grace Okafor</h2>
+            <h2 id="profileName">Loading...</h2>
 
-            <p class="patient-id" id="patientId">
-              Patient ID: PT-0001
-            </p>
+<p class="patient-id" id="patientId">
+  Patient ID: --
+</p>
 
             <span class="active-badge">Active</span>
 
           </div>
 
-          <dl class="profile-summary">
+<dl class="profile-summary">
 
-            <div class="summary-row">
-              <dt>Email</dt>
-              <dd id="summaryEmail">grace.okafor@email.com</dd>
-            </div>
+  <div class="summary-row">
+    <dt>Email</dt>
+    <dd id="summaryEmail">--</dd>
+  </div>
 
-            <div class="summary-row">
-              <dt>Phone</dt>
-              <dd id="summaryPhone">0700 123 456</dd>
-            </div>
+  <div class="summary-row">
+    <dt>Phone</dt>
+    <dd id="summaryPhone">--</dd>
+  </div>
 
-            <div class="summary-row">
-              <dt>Registered</dt>
-              <dd id="summaryRegistered">12 Oct 2026</dd>
-            </div>
+  <div class="summary-row">
+    <dt>Registered</dt>
+    <dd id="summaryRegistered">--</dd>
+  </div>
 
-          </dl>
+</dl>
 
         </section>
 

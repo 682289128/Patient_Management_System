@@ -1,72 +1,25 @@
 /* =========================================================
    Unicare - Patient Appointments
    Location: src/main/webapp/js/patient-appointments.js
+   Needs: ../js/live.js loaded before this file
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* ===== Demo patient ===== */
-  const patient = {
-    fullName: 'Grace Okafor'
+  /* ===== Server addresses (this page lives in /patient/) ===== */
+  const API = {
+    me: '../api/patient/me',                       // PatientMeServlet
+    appointments: '../api/patient/appointments',   // PatientAppointmentServlet
+    logout: '../api/auth/logout'                   // LogoutServlet
   };
 
-  /* ===== Demo appointments ===== */
-  const appointments = [
-    {
-      id: 1,
-      doctor: 'Dr. Amina Bello',
-      specialization: 'General Practice',
-      date: '2026-12-18',
-      time: '10:30',
-      reason: 'Routine check-up',
-      status: 'Confirmed'
-    },
-    {
-      id: 2,
-      doctor: 'Dr. Samuel Mensah',
-      specialization: 'Cardiology',
-      date: '2026-12-22',
-      time: '14:00',
-      reason: 'Chest discomfort',
-      status: 'Pending'
-    },
-    {
-      id: 3,
-      doctor: 'Dr. Amina Bello',
-      specialization: 'General Practice',
-      date: '2026-12-02',
-      time: '09:00',
-      reason: 'Fever and cough',
-      status: 'Completed'
-    },
-    {
-      id: 4,
-      doctor: 'Dr. Peter Njoroge',
-      specialization: 'Dermatology',
-      date: '2026-11-25',
-      time: '11:15',
-      reason: 'Skin rash',
-      status: 'Cancelled'
-    },
-    {
-      id: 5,
-      doctor: 'Dr. Samuel Mensah',
-      specialization: 'Cardiology',
-      date: '2026-11-10',
-      time: '15:30',
-      reason: 'Blood pressure review',
-      status: 'Completed'
-    },
-    {
-      id: 6,
-      doctor: 'Dr. Amina Bello',
-      specialization: 'General Practice',
-      date: '2026-10-28',
-      time: '08:45',
-      reason: 'Follow-up visit',
-      status: 'Completed'
-    }
-  ];
+  const LOGIN_PAGE = '../login.html';
+  const REFRESH_MS = 5000;   // how often the list is refreshed
+
+  /* ===== Appointments (loaded from the database) ===== */
+  let appointments = [];
+  let lastSnapshot = '';     // what the table currently shows
+  let loaded = false;        // true after the first successful load
 
   /* ===== Page elements ===== */
   const appointmentsBody =
@@ -102,7 +55,9 @@ document.addEventListener('DOMContentLoaded', function () {
   let selectedStatus = 'All';
   let selectedAppointmentId = null;
 
-  /* ===== Patient initials ===== */
+  /* =========================================================
+     Patient header
+     ========================================================= */
   function getInitials(name) {
     return name.trim()
       .split(/\s+/)
@@ -114,13 +69,25 @@ document.addEventListener('DOMContentLoaded', function () {
       .join('');
   }
 
-  /* ===== Patient header ===== */
-  function renderPatient() {
-    document.getElementById('patientName').textContent =
-      patient.fullName;
+  function showPatientName(name) {
+    document.getElementById('patientName').textContent = name;
 
     document.getElementById('patientInitials').textContent =
-      getInitials(patient.fullName);
+      getInitials(name);
+  }
+
+  // Shows the real logged-in patient (no demo name)
+  function loadPatient() {
+    showPatientName('');
+
+    Live.getJson(API.me, LOGIN_PAGE)
+      .then(function (data) {
+        showPatientName(data.fullName || data.name || 'Patient');
+      })
+      .catch(function (error) {
+        if (error.message === 'Session ended') return;
+        showPatientName('Patient');
+      });
   }
 
   /* ===== Date formatting ===== */
@@ -175,6 +142,21 @@ document.addEventListener('DOMContentLoaded', function () {
     badge.textContent = status;
 
     return badge;
+  }
+
+  /* ===== One message row (loading, empty, error) ===== */
+  function showTableMessage(message) {
+    appointmentsBody.replaceChildren();
+
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 7;
+    cell.className = 'empty-row';
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    appointmentsBody.appendChild(row);
   }
 
   /* ===== Filter appointments ===== */
@@ -260,30 +242,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ===== Render appointment table ===== */
   function renderAppointments() {
-    appointmentsBody.replaceChildren();
-
     const filtered = getFilteredAppointments();
 
     if (filtered.length === 0) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-
-      cell.colSpan = 7;
-      cell.className = 'empty-row';
-
-      cell.textContent =
-        'No appointments found for this status.';
-
-      row.appendChild(cell);
-      appointmentsBody.appendChild(row);
+      showTableMessage(
+        appointments.length === 0
+          ? 'You have no appointments yet. Use Book Appointment to request one.'
+          : 'No appointments found for this status.'
+      );
 
       return;
     }
+
+    appointmentsBody.replaceChildren();
 
     filtered.forEach(function (appointment) {
       appointmentsBody.appendChild(
         createAppointmentRow(appointment)
       );
+    });
+  }
+
+  /* =========================================================
+     Loading from the server (refreshed by live.js)
+     ========================================================= */
+  function loadAppointments() {
+    return Live.getJson(API.appointments, LOGIN_PAGE)
+      .then(function (data) {
+        const snapshot = JSON.stringify(data.appointments);
+
+        loaded = true;
+
+        // Nothing changed: leave the table alone
+        if (snapshot === lastSnapshot) return;
+
+        lastSnapshot = snapshot;
+        appointments = data.appointments;
+
+        renderAppointments();
+      });
+  }
+
+  // The task live.js repeats
+  function refresh() {
+    return loadAppointments().catch(function (error) {
+      if (error.message === 'Session ended') throw error;
+
+      // Only the very first load shows an error in the table;
+      // later failed refreshes stay quiet and try again.
+      if (!loaded) {
+        showTableMessage(
+          'Could not load your appointments. Please refresh the page.'
+        );
+      }
+
+      throw error;
     });
   }
 
@@ -303,7 +316,10 @@ document.addEventListener('DOMContentLoaded', function () {
       button.setAttribute('aria-pressed', 'true');
 
       hideFeedback();
-      renderAppointments();
+
+      if (loaded) {
+        renderAppointments();
+      }
 
     });
 
@@ -333,31 +349,62 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelDialog.close();
   });
 
-  /* ===== Confirm cancellation ===== */
+  /* ===== Confirm cancellation (saved in the database) ===== */
   confirmCancel.addEventListener('click', function () {
-    const appointment = appointments.find(function (item) {
-      return item.id === selectedAppointmentId;
-    });
+    const id = selectedAppointmentId;
 
-    if (
-      appointment &&
-      (
-        appointment.status === 'Pending' ||
-        appointment.status === 'Confirmed'
-      )
-    ) {
-      // Demo update.
-      appointment.status = 'Cancelled';
+    if (id === null) return;
 
-      showFeedback(
-        'Appointment cancelled successfully (demo).'
-      );
-    }
+    confirmCancel.disabled = true;
 
-    selectedAppointmentId = null;
+    fetch(API.appointments, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ action: 'cancel', id: id })
+    })
+      .then(function (response) {
+        return response.json()
+          .catch(function () { return {}; })
+          .then(function (data) {
 
-    cancelDialog.close();
-    renderAppointments();
+            const sessionEnded =
+              response.status === 401 ||
+              (response.status === 403 &&
+               data.message === 'Authentication required.');
+
+            if (sessionEnded) {
+              window.location.replace(LOGIN_PAGE);
+              throw new Error('Session ended');
+            }
+
+            if (!response.ok || data.success === false) {
+              throw new Error(
+                data.message || 'Something went wrong. Please try again.'
+              );
+            }
+
+            showFeedback('Appointment cancelled successfully.');
+          });
+      })
+      .catch(function (error) {
+        if (error.message === 'Session ended') return;
+
+        showFeedback(
+          error instanceof TypeError
+            ? 'Could not reach the server. Please try again.'
+            : error.message
+        );
+      })
+      .then(function () {
+        confirmCancel.disabled = false;
+        selectedAppointmentId = null;
+        cancelDialog.close();
+
+        // Show the real state right away (a failed cancel may mean the
+        // doctor changed the appointment first)
+        return loadAppointments().catch(function () { });
+      });
   });
 
   cancelDialog.addEventListener('close', function () {
@@ -446,13 +493,21 @@ document.addEventListener('DOMContentLoaded', function () {
     logoutDialog.close();
   });
 
+  // Ends the real session on the server, then goes to the login page
   confirmLogout.addEventListener('click', function () {
-    // Preview navigation.
-    window.location.href = '../login.html';
+    fetch(API.logout, { method: 'POST', credentials: 'same-origin' })
+      .catch(function () { })   // leave the page even if the request fails
+      .then(function () {
+        window.location.replace(LOGIN_PAGE);
+      });
   });
 
   /* ===== Initialize page ===== */
-  renderPatient();
-  renderAppointments();
+  loadPatient();
+
+  showTableMessage('Loading your appointments...');
+
+  // live.js runs refresh now, then again every few seconds
+  Live.every(refresh, REFRESH_MS);
 
 });

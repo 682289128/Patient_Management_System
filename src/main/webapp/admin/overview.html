@@ -79,7 +79,7 @@
               <th>Specialization</th>
               <th>License no.</th>
               <th>Registered</th>
-              <th>Actions</th>
+              <th>Actions</th> 
             </tr>
           </thead>
           <tbody id="pendingBody"></tbody>
@@ -103,6 +103,31 @@
       </div>
     </div>
   </div>
+
+  <!-- ===== Doctor Approval Confirmation ===== -->
+<dialog class="page-dialog" id="approvalDialog">
+
+  <div class="success-check" aria-hidden="true">
+    <svg viewBox="0 0 52 52">
+      <circle cx="26" cy="26" r="24"/>
+      <path d="M15 27l8 8 15-17"/>
+    </svg>
+  </div>
+
+  <h2>Doctor approved</h2>
+
+  <p id="approvalMessage">
+    The doctor registration has been successfully approved.
+  </p>
+
+  <div class="dialog-actions">
+    <button type="button" class="cancel-btn" id="closeApproval">
+      Close
+    </button>
+  </div>
+
+</dialog>
+  <script src="../js/live.js"></script>
   <script src="../js/admin-overview.js"></script>
 </body>
 </html>
