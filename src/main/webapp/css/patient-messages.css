@@ -1,0 +1,3 @@
+/* Patient Messages: sidebar, header and dialogs come from your appointments CSS */
+@import url('patient-appointments.css');
+@import url('chat.css');

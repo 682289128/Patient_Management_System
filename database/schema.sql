@@ -146,3 +146,38 @@ CREATE TABLE access_log (
     FOREIGN KEY (patient_id)
         REFERENCES patients(patient_id)
 );
+
+USE Patient_Management_System;
+
+-- ===== 8. MESSAGES =====
+CREATE TABLE messages (
+    message_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    sender_role ENUM('PATIENT', 'DOCTOR') NOT NULL,
+
+    type ENUM('text', 'audio', 'video', 'image', 'file')
+        NOT NULL DEFAULT 'text',
+    body VARCHAR(500) NULL,
+
+    -- attachments: the file stays on disk, only its details are stored
+    file_path VARCHAR(255) NULL,
+    file_name VARCHAR(255) NULL,
+    mime_type VARCHAR(100) NULL,
+    file_size INT NULL,
+    duration_seconds INT NULL,
+
+    reply_to_id INT NULL,
+    status ENUM('sent', 'delivered', 'read') NOT NULL DEFAULT 'sent',
+    edited_at DATETIME NULL,
+    deleted_by_patient TINYINT(1) NOT NULL DEFAULT 0,
+    deleted_by_doctor TINYINT(1) NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+    FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id),
+    FOREIGN KEY (reply_to_id) REFERENCES messages(message_id)
+        ON DELETE SET NULL,
+
+    INDEX idx_chat (patient_id, doctor_id, message_id)
+);

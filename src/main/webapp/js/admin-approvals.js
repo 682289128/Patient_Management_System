@@ -1,164 +1,467 @@
-/* Admin Doctor Approvals behaviour - src/main/webapp/js/admin-approvals.js */
+/* Admin Doctor Approvals behaviour */
+
 document.addEventListener('DOMContentLoaded', function () {
-
-  // DEMO MODE: shows sample data so you can build and test before the servlets exist.
-  // Change this to false when the servlets are ready.
-  const USE_DEMO = true;
-
-  // ---------- Sample data (same shape the servlet must return) ----------
-  const demoDoctors = [
-    { id: 1, name: 'Dr. Peter Njoroge',  specialization: 'Dermatology',      license: 'MD-204518', email: 'peter.njoroge@email.com',  registered: '16 Dec 2026', status: 'PENDING' },
-    { id: 2, name: 'Dr. Faith Wambui',   specialization: 'Pediatrics',       license: 'MD-310942', email: 'faith.wambui@email.com',   registered: '16 Dec 2026', status: 'PENDING' },
-    { id: 3, name: 'Dr. Ibrahim Yusuf',  specialization: 'Cardiology',       license: 'MD-178835', email: 'ibrahim.yusuf@email.com',  registered: '15 Dec 2026', status: 'PENDING' },
-    { id: 4, name: 'Dr. Ruth Chebet',    specialization: 'General Practice', license: 'MD-266071', email: 'ruth.chebet@email.com',    registered: '14 Dec 2026', status: 'PENDING' },
-    { id: 5, name: 'Dr. Kevin Omondi',   specialization: 'Orthopedics',      license: 'MD-199302', email: 'kevin.omondi@email.com',   registered: '13 Dec 2026', status: 'PENDING' },
-    { id: 6, name: 'Dr. Amina Bello',    specialization: 'General Practice', license: 'MD-102233', email: 'amina.bello@email.com',    registered: '03 Oct 2026', status: 'APPROVED' },
-    { id: 7, name: 'Dr. Samuel Mensah',  specialization: 'Cardiology',       license: 'MD-118876', email: 'samuel.mensah@email.com',  registered: '05 Oct 2026', status: 'APPROVED' },
-    { id: 8, name: 'Dr. Hannah Kimani',  specialization: 'Pediatrics',       license: 'MD-145590', email: 'hannah.kimani@email.com',  registered: '07 Nov 2026', status: 'APPROVED' },
-    { id: 9, name: 'Dr. Brian Otieno',   specialization: 'Dermatology',      license: 'MD-099120', email: 'brian.otieno@email.com',   registered: '20 Nov 2026', status: 'REJECTED' }
-  ];
 
   const body = document.getElementById('doctorsBody');
   const pills = document.querySelectorAll('.pill');
-  let currentStatus = 'PENDING';
 
-  const chipClass = { PENDING: 'chip-pending', APPROVED: 'chip-approved', REJECTED: 'chip-rejected' };
-  const chipLabel = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' };
+  const LOGIN_PAGE = '../login.html';
 
-  // ---------- Small helpers ----------
-  function esc(text) {                       // makes text safe to put inside HTML
+  let currentStatus = 'ALL';
+  let reviewing = false;
+  let loadVersion = 0;
+
+  const reviewDialog = document.getElementById('reviewDialog');
+  const reviewTitle = document.getElementById('reviewTitle');
+  const reviewMessage = document.getElementById('reviewMessage');
+  const closeReview = document.getElementById('closeReview');
+
+  const rejectDialog = document.getElementById('rejectDialog');
+  const rejectMessage = document.getElementById('rejectMessage');
+  const cancelReject = document.getElementById('cancelReject');
+  const confirmReject = document.getElementById('confirmReject');
+
+  let selectedDoctor = null;
+
+  const chipClass = {
+    PENDING: 'chip-pending',
+    APPROVED: 'chip-approved',
+    REJECTED: 'chip-rejected'
+  };
+
+  const chipLabel = {
+    PENDING: 'Pending',
+    APPROVED: 'Approved',
+    REJECTED: 'Rejected'
+  };
+
+  // ===== Small helpers =====
+
+  function esc(text) {
     const div = document.createElement('div');
-    div.textContent = text;
+    div.textContent = text == null ? '' : text;
     return div.innerHTML;
   }
 
-  function initials(name) {                  // "Dr. Amina Bello" -> "AB"
-    const words = name.split(' ').filter(function (w) { return w !== 'Dr.'; });
-    return words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0];
+  function initials(name) {
+    const words = String(name || '')
+      .split(' ')
+      .filter(function (w) {
+        return w && w !== 'Dr.';
+      });
+
+    if (words.length === 0) return 'DR';
+
+    return words.length > 1
+      ? words[0][0] + words[words.length - 1][0]
+      : words[0][0];
   }
 
-  // ---------- Show the doctors in the table ----------
+  // ===== Session protection =====
+
+  function checkSession(response) {
+    if (response.status === 401 || response.status === 403) {
+      window.location.replace(LOGIN_PAGE);
+      throw new Error('Session ended');
+    }
+
+    return response;
+  }
+
+  // ===== Show confirmation dialog =====
+
+  function showReview(title, message, rejected) {
+
+    reviewTitle.textContent = title;
+    reviewMessage.textContent = message;
+
+    reviewDialog.classList.toggle('is-rejected', rejected);
+
+    const path = reviewDialog.querySelector('.success-check path');
+
+    path.setAttribute(
+      'd',
+      rejected ? 'M17 17 L35 35 M35 17 L17 35' : 'M15 27l8 8 15-17'
+    );
+
+    reviewDialog.querySelector('.success-check').hidden = false;
+
+    if (!reviewDialog.open) {
+      reviewDialog.showModal();
+    }
+  }
+
+  // ===== Render doctors =====
+
   function render(list) {
+
     body.innerHTML = '';
+
     if (list.length === 0) {
-      body.innerHTML = '<tr><td colspan="7" class="empty">No doctors found.</td></tr>';
+      body.innerHTML =
+        '<tr><td colspan="7" class="empty">' +
+        'No doctors found.' +
+        '</td></tr>';
+
       return;
     }
+
     list.forEach(function (d) {
+
       const id = Number(d.id);
+
       const actions = d.status === 'PENDING'
         ? '<div class="acts">' +
-            '<button class="btn" data-id="' + id + '" data-action="APPROVE">Approve</button>' +
-            '<button class="btn btn-reject" data-id="' + id + '" data-action="REJECT">Reject</button>' +
+            '<button class="btn" data-id="' + id +
+            '" data-action="APPROVE">Approve</button>' +
+
+            '<button class="btn btn-reject" data-id="' + id +
+            '" data-action="REJECT">Reject</button>' +
           '</div>'
         : '&mdash;';
 
       const row = document.createElement('tr');
+
       row.innerHTML =
-        '<td><div class="person"><div class="mini-avatar">' + esc(initials(d.name)) + '</div><b>' + esc(d.name) + '</b></div></td>' +
+
+        '<td><div class="person">' +
+'<div class="mini-avatar">' +
+  '<span class="avatar-initials">' +
+    esc(initials(d.name)) +
+  '</span>' +
+'</div>' +
+            esc(initials(d.name)) +
+          '</div>' +
+          '<b>' + esc(d.name) + '</b>' +
+        '</div></td>' +
+
         '<td>' + esc(d.specialization) + '</td>' +
+
         '<td>' + esc(d.license) + '</td>' +
+
         '<td>' + esc(d.email) + '</td>' +
+
         '<td>' + esc(d.registered) + '</td>' +
-        '<td><span class="chip ' + chipClass[d.status] + '">' + chipLabel[d.status] + '</span></td>' +
+
+        '<td><span class="chip ' +
+          (chipClass[d.status] || '') + '">' +
+          esc(chipLabel[d.status] || d.status) +
+        '</span></td>' +
+
         '<td>' + actions + '</td>';
+
+        // ===== Load doctor's profile picture =====
+
+if (d.photoPath) {
+
+  const avatar = row.querySelector('.mini-avatar');
+  const img = document.createElement('img');
+
+  img.alt = d.name + "'s profile picture";
+
+  img.onload = function () {
+    avatar.replaceChildren(img);
+  };
+
+  img.onerror = function () {
+    img.remove();
+  };
+
+  img.src = '../api/admin/user-photo?id=' +
+    encodeURIComponent(d.userId);
+}
       body.appendChild(row);
     });
   }
 
-  // ---------- Load the doctors for the selected tab ----------
-  // REAL MODE: GET ../admin-doctors?status=PENDING (or APPROVED / REJECTED)
-  // The servlet must return a JSON list of the doctors with that status:
-  //   [ { "id": 1, "name": "Dr. Peter Njoroge", "specialization": "Dermatology",
-  //       "license": "MD-204518", "email": "peter.njoroge@email.com",
-  //       "registered": "16 Dec 2026", "status": "PENDING" } ]
+  // ===== Load doctors from database =====
+
   function loadDoctors() {
-    if (USE_DEMO) {
-      render(demoDoctors.filter(function (d) { return d.status === currentStatus; }));
-      return;
-    }
-    fetch('../admin-doctors?status=' + currentStatus)
-      .then(function (response) { return response.json(); })
-      .then(render)
-      .catch(function () {
-        body.innerHTML = '<tr><td colspan="7" class="empty">Could not load data. Please refresh.</td></tr>';
-      });
-  }
 
-  // ---------- Approve / Reject ----------
-  // REAL MODE: POST ../admin-doctor-action with id and action (APPROVE or REJECT).
-  // This is the same servlet the Overview page uses. It must check the user is an ADMIN,
-  // update the doctor's status, and reply with JSON:
-  //   { "success": true }  or  { "success": false, "message": "..." }
-  function doctorAction(id, action) {
-    if (USE_DEMO) {
-      demoDoctors.forEach(function (d) {
-        if (d.id === id) d.status = (action === 'APPROVE') ? 'APPROVED' : 'REJECTED';
-      });
-      loadDoctors();
-      return;
-    }
-    fetch('../admin-doctor-action', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ id: id, action: action })
+    const version = ++loadVersion;
+
+    body.innerHTML =
+      '<tr><td colspan="7" class="empty">' +
+      'Loading doctors...' +
+      '</td></tr>';
+
+    fetch('../api/admin/approvals?status=' +
+      encodeURIComponent(currentStatus), {
+      credentials: 'same-origin'
     })
-      .then(function (response) { return response.json(); })
-      .then(function (result) {
-        if (result.success) {
-          loadDoctors();
-        } else {
-          alert(result.message || 'Action failed. Please try again.');
+
+      .then(checkSession)
+
+      .then(function (response) {
+
+        if (!response.ok) {
+          throw new Error('Could not load doctors.');
         }
+
+        return response.json();
       })
-      .catch(function () { alert('Could not reach the server. Please try again.'); });
+
+      .then(function (list) {
+
+        if (version !== loadVersion) return;
+
+        render(list);
+      })
+
+      .catch(function (error) {
+
+        if (error.message === 'Session ended') return;
+        if (version !== loadVersion) return;
+
+        body.innerHTML =
+          '<tr><td colspan="7" class="empty">' +
+          'Could not load data. Please refresh.' +
+          '</td></tr>';
+      });
   }
 
-  // ---------- Events ----------
+  // ===== Approve / Reject doctor =====
+
+  function doctorAction(id, action, doctorName) {
+
+    if (reviewing) return;
+
+    reviewing = true;
+
+    body.querySelectorAll('button[data-action]')
+      .forEach(function (button) {
+        button.disabled = true;
+      });
+
+    fetch('../api/admin/approvals', {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+
+      credentials: 'same-origin',
+
+      body: new URLSearchParams({
+        id: id,
+        action: action
+      })
+    })
+
+      .then(checkSession)
+
+      .then(function (response) {
+
+        return response.json().then(function (result) {
+
+          if (!response.ok || !result.success) {
+            throw new Error(
+              result.message || 'Action failed. Please try again.'
+            );
+          }
+
+          return result;
+        });
+      })
+
+      .then(function () {
+
+        if (action === 'APPROVE') {
+
+          showReview(
+            'Doctor approved',
+            doctorName +
+              "'s registration has been successfully approved. " +
+              'The doctor can now log in to UniCare.',
+            false
+          );
+
+        } else {
+
+          showReview(
+            'Registration rejected',
+            doctorName +
+              "'s registration has been successfully rejected.",
+            true
+          );
+        }
+
+        loadDoctors();
+      })
+
+      .catch(function (error) {
+
+        if (error.message === 'Session ended') return;
+
+        showReview(
+          'Action failed',
+          error.message || 'Could not reach the server.',
+          true
+        );
+
+        loadDoctors();
+      })
+
+      .finally(function () {
+
+        reviewing = false;
+
+        body.querySelectorAll('button[data-action]')
+          .forEach(function (button) {
+            button.disabled = false;
+          });
+      });
+  }
+
+  // ===== Status tabs =====
+
   pills.forEach(function (pill) {
+
     pill.addEventListener('click', function () {
-      pills.forEach(function (p) { p.classList.remove('on'); });
+
+      pills.forEach(function (p) {
+        p.classList.remove('on');
+      });
+
       pill.classList.add('on');
+
       currentStatus = pill.dataset.status;
+
       loadDoctors();
     });
   });
 
+  // ===== Approve / Reject buttons =====
+
   body.addEventListener('click', function (event) {
+
     const button = event.target.closest('button[data-action]');
-    if (!button) return;
+
+    if (!button || reviewing) return;
 
     const id = Number(button.dataset.id);
     const action = button.dataset.action;
 
-    if (action === 'REJECT' && !confirm('Reject this doctor registration?')) return;
-    doctorAction(id, action);
+    const row = button.closest('tr');
+    const doctorName = row.querySelector('.person b').textContent;
+
+    if (action === 'REJECT') {
+
+      selectedDoctor = {
+        id: id,
+        name: doctorName
+      };
+
+      rejectMessage.textContent =
+        'Are you sure you want to reject ' +
+        doctorName + "'s registration?";
+
+      rejectDialog.showModal();
+
+      return;
+    }
+
+    doctorAction(id, action, doctorName);
   });
 
-    // ---------- Logout (with confirmation card) ----------
+  // ===== Cancel rejection =====
+
+  cancelReject.addEventListener('click', function () {
+
+    selectedDoctor = null;
+    rejectDialog.close();
+  });
+
+  // ===== Confirm rejection =====
+
+  confirmReject.addEventListener('click', function () {
+
+    if (!selectedDoctor) return;
+
+    const doctor = selectedDoctor;
+
+    selectedDoctor = null;
+    rejectDialog.close();
+
+    doctorAction(doctor.id, 'REJECT', doctor.name);
+  });
+
+  // ===== Close result dialog =====
+
+  closeReview.addEventListener('click', function () {
+    reviewDialog.close();
+  });
+
+  // ===== Close dialogs by clicking outside =====
+
+  [reviewDialog, rejectDialog].forEach(function (dialog) {
+
+    dialog.addEventListener('click', function (event) {
+
+      if (event.target === dialog) {
+
+        const rect = dialog.getBoundingClientRect();
+
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        ) {
+          dialog.close();
+        }
+      }
+    });
+  });
+
+  // ===== Logout confirmation =====
+
   const logoutModal = document.getElementById('logoutModal');
 
-  document.getElementById('logoutLink').addEventListener('click', function (event) {
-    event.preventDefault();               // do not leave the page yet
-    logoutModal.hidden = false;           // show the confirmation card
-  });
+  document.getElementById('logoutLink')
+    .addEventListener('click', function (event) {
 
-  document.getElementById('logoutCancel').addEventListener('click', function () {
-    logoutModal.hidden = true;
-  });
+      event.preventDefault();
+      logoutModal.hidden = false;
+    });
+
+  document.getElementById('logoutCancel')
+    .addEventListener('click', function () {
+
+      logoutModal.hidden = true;
+    });
 
   logoutModal.addEventListener('click', function (event) {
-    if (event.target === logoutModal) logoutModal.hidden = true;   // clicking outside closes it
+
+    if (event.target === logoutModal) {
+      logoutModal.hidden = true;
+    }
   });
 
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') logoutModal.hidden = true;
+
+    if (event.key === 'Escape') {
+      logoutModal.hidden = true;
+    }
   });
 
-  // REAL MODE: ../logout is the Logout servlet, which ends the session.
-  document.getElementById('logoutConfirm').addEventListener('click', function () {
-    window.location.href = USE_DEMO ? '../login.html' : '../logout';
-  });
+  // ===== End session =====
+
+  document.getElementById('logoutConfirm')
+    .addEventListener('click', function () {
+
+      fetch('../api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin'
+      })
+        .catch(function () {})
+        .then(function () {
+          window.location.replace(LOGIN_PAGE);
+        });
+    });
+
+  // ===== Initial loading =====
 
   loadDoctors();
+
 });

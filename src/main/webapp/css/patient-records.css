@@ -174,6 +174,19 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
+.nav-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.12);
 }
@@ -649,5 +662,194 @@ button:focus-visible {
 
   .records-table {
     min-width: 550px;
+  }
+}
+
+/* ==========================================
+   UNICARE - MEDICAL RECORDS ANIMATIONS
+   ========================================== */
+
+@keyframes recordsRise {
+
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes recordsPop {
+
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ===== Page header ===== */
+
+.page-header {
+  animation: recordsRise 0.4s ease both;
+}
+
+/* ===== Records card ===== */
+
+.records-card {
+  animation: recordsRise 0.45s ease both;
+  animation-delay: 0.08s;
+}
+
+/* ===== Latest consultation card ===== */
+
+.latest-card {
+  animation: recordsRise 0.45s ease both;
+  animation-delay: 0.18s;
+}
+
+/* ===== Staggered table rows ===== */
+
+.records-table tbody tr {
+
+  animation: recordsRise 0.35s ease both;
+
+  animation-delay:
+    calc(0.12s + var(--row-index, 0) * 45ms);
+
+  transition: background-color 0.2s ease;
+}
+
+/* ===== View button ===== */
+
+.view-btn {
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.view-btn:hover {
+  transform: translateY(-2px);
+}
+
+.view-btn:active {
+  transform: scale(0.96);
+}
+
+/* ===== Dialog animation ===== */
+
+.page-dialog[open] {
+  animation: recordsPop 0.25s ease both;
+}
+
+.page-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* ===== Dialog buttons ===== */
+
+.primary-btn,
+.secondary-btn {
+
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.primary-btn:hover,
+.secondary-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* ===== Medical notes ===== */
+
+.doctor-notes p,
+.record-notes p,
+.record-notes li {
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Feedback ===== */
+
+.records-feedback:not([hidden]) {
+
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 8px;
+
+  animation: recordsRise 0.3s ease both;
+}
+
+.records-feedback.error {
+
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.records-feedback.success {
+
+  background: #dcfce7;
+  color: #166534;
+}
+
+.records-feedback[hidden] {
+  display: none !important;
+}
+
+/* ===== Empty state ===== */
+
+.empty-row {
+
+  text-align: center;
+  padding: 32px 16px;
+  color: #64748b;
+}
+
+/* ===== Disabled buttons ===== */
+
+button:disabled {
+
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ===== Keyboard accessibility ===== */
+
+.view-btn:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible {
+
+  outline: 3px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+/* ===== Reduced motion support ===== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .page-header,
+  .records-card,
+  .latest-card,
+  .records-table tbody tr,
+  .page-dialog,
+  .records-feedback,
+  .view-btn,
+  .primary-btn,
+  .secondary-btn {
+
+    animation: none !important;
+    transition: none !important;
   }
 }

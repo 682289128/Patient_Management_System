@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class PatientOverviewDAO {
@@ -58,10 +60,16 @@ public class PatientOverviewDAO {
                 count(connection, recordsSql, patientId)
             );
 
-            // Next appointment
+            // Retrieve ALL upcoming appointments
+            List<Map<String, Object>> appointments =
+                    getUpcomingAppointments(connection, patientId);
+
+            overview.put("upcomingAppointments", appointments);
+
+            // First appointment is the nearest one
             overview.put(
                 "nextAppointment",
-                getNextAppointment(connection, patientId)
+                appointments.isEmpty() ? null : appointments.get(0)
             );
         }
 
@@ -82,9 +90,12 @@ public class PatientOverviewDAO {
         }
     }
 
-    private Map<String, Object> getNextAppointment(
+    private List<Map<String, Object>> getUpcomingAppointments(
             Connection connection, int patientId)
             throws SQLException {
+
+        List<Map<String, Object>> appointments =
+                new ArrayList<>();
 
         String sql = """
             SELECT
@@ -103,7 +114,6 @@ public class PatientOverviewDAO {
               AND a.status IN ('PENDING', 'CONFIRMED')
               AND a.appointment_datetime >= NOW()
             ORDER BY a.appointment_datetime ASC
-            LIMIT 1
             """;
 
         try (PreparedStatement statement =
@@ -113,46 +123,47 @@ public class PatientOverviewDAO {
 
             try (ResultSet result = statement.executeQuery()) {
 
-                if (!result.next()) {
-                    return null;
+                while (result.next()) {
+
+                    Map<String, Object> appointment =
+                            new LinkedHashMap<>();
+
+                    appointment.put(
+                        "appointmentId",
+                        result.getInt("appointment_id")
+                    );
+
+                    appointment.put(
+                        "doctorName",
+                        result.getString("doctor_name")
+                    );
+
+                    appointment.put(
+                        "specialization",
+                        result.getString("specialization")
+                    );
+
+                    appointment.put(
+                        "appointmentDatetime",
+                        result.getTimestamp("appointment_datetime")
+                              .toLocalDateTime().toString()
+                    );
+
+                    appointment.put(
+                        "reason",
+                        result.getString("reason")
+                    );
+
+                    appointment.put(
+                        "status",
+                        result.getString("status")
+                    );
+
+                    appointments.add(appointment);
                 }
-
-                Map<String, Object> appointment =
-                    new LinkedHashMap<>();
-
-                appointment.put(
-                    "appointmentId",
-                    result.getInt("appointment_id")
-                );
-
-                appointment.put(
-                    "doctorName",
-                    result.getString("doctor_name")
-                );
-
-                appointment.put(
-                    "specialization",
-                    result.getString("specialization")
-                );
-
-                appointment.put(
-                    "appointmentDatetime",
-                    result.getTimestamp("appointment_datetime")
-                          .toLocalDateTime().toString()
-                );
-
-                appointment.put(
-                    "reason",
-                    result.getString("reason")
-                );
-
-                appointment.put(
-                    "status",
-                    result.getString("status")
-                );
-
-                return appointment;
             }
         }
+
+        return appointments;
     }
 }

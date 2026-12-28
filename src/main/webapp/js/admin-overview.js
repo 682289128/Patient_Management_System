@@ -1,24 +1,18 @@
 /* Admin overview behaviour - src/main/webapp/js/admin-overview.js */
 document.addEventListener('DOMContentLoaded', function () {
 
-  // DEMO MODE: shows sample data so you can build and test before the servlets exist.
-  // Change this to false when the servlets are ready.
-  const USE_DEMO = true;
-
-  // ---------- Sample data (same shape the servlet must return) ----------
-  const demo = {
-    totalPatients: 128,
-    approvedDoctors: 14,
-    pending: [
-      { id: 1, name: 'Dr. Peter Njoroge', specialization: 'Dermatology',     license: 'MD-204518', registered: '16 Dec 2026' },
-      { id: 2, name: 'Dr. Faith Wambui',  specialization: 'Pediatrics',      license: 'MD-310942', registered: '16 Dec 2026' },
-      { id: 3, name: 'Dr. Ibrahim Yusuf', specialization: 'Cardiology',      license: 'MD-178835', registered: '15 Dec 2026' },
-      { id: 4, name: 'Dr. Ruth Chebet',   specialization: 'General Practice', license: 'MD-266071', registered: '14 Dec 2026' },
-      { id: 5, name: 'Dr. Kevin Omondi',  specialization: 'Orthopedics',     license: 'MD-199302', registered: '13 Dec 2026' }
-    ]
-  };
-
   const body = document.getElementById('pendingBody');
+  const LOGIN_PAGE = '../login.html';
+  // ===== Approval confirmation dialog =====
+
+const approvalDialog =
+  document.getElementById('approvalDialog');
+
+const approvalMessage =
+  document.getElementById('approvalMessage');
+
+const closeApproval =
+  document.getElementById('closeApproval');
 
   // ---------- Small helpers ----------
   function esc(text) {                       // makes text safe to put inside HTML
@@ -30,6 +24,15 @@ document.addEventListener('DOMContentLoaded', function () {
   function initials(name) {                  // "Dr. Amina Bello" -> "AB"
     const words = name.split(' ').filter(function (w) { return w !== 'Dr.'; });
     return words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0];
+  }
+
+  // If the session has ended (or the user is not an admin), go back to login
+  function checkSession(response) {
+    if (response.status === 401 || response.status === 403) {
+      window.location.href = LOGIN_PAGE;
+      throw new Error('Session ended');
+    }
+    return response;
   }
 
   // ---------- Show the data on the page ----------
@@ -59,72 +62,95 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ---------- Load the overview data ----------
-  // REAL MODE: GET ../admin-overview (the AdminOverview servlet) must return JSON:
-  //   {
-  //     "totalPatients": 128,
-  //     "approvedDoctors": 14,
-  //     "pendingApprovals": 5,
-  //     "pendingDoctors": [   <- the 3 most recent pending doctors
-  //       { "id": 1, "name": "Dr. Peter Njoroge", "specialization": "Dermatology",
-  //         "license": "MD-204518", "registered": "16 Dec 2026" }
-  //     ]
-  //   }
+  // ---------- Load the overview data (GET /api/admin/overview) ----------
   function loadOverview() {
-    if (USE_DEMO) {
-      render({
-        totalPatients: demo.totalPatients,
-        approvedDoctors: demo.approvedDoctors,
-        pendingApprovals: demo.pending.length,
-        pendingDoctors: demo.pending.slice(0, 3)
-      });
-      return;
-    }
-    fetch('../admin-overview')
-      .then(function (response) { return response.json(); })
+    fetch('../api/admin/overview', { credentials: 'same-origin' })
+      .then(checkSession)
+      .then(function (response) {
+        if (!response.ok) throw new Error('Server error');
+        return response.json();
+      })
       .then(render)
-      .catch(function () {
+      .catch(function (error) {
+        if (error.message === 'Session ended') return;
         body.innerHTML = '<tr><td colspan="5" class="empty">Could not load data. Please refresh.</td></tr>';
       });
   }
 
-  // ---------- Approve / Reject ----------
-  // REAL MODE: POST ../admin-doctor-action with id and action (APPROVE or REJECT).
-  // The servlet must check the user is an ADMIN, update the doctor's status,
-  // and reply with JSON: { "success": true }  or  { "success": false, "message": "..." }
-  function doctorAction(id, action) {
-    if (USE_DEMO) {
-      demo.pending = demo.pending.filter(function (d) { return d.id !== id; });
-      if (action === 'APPROVE') demo.approvedDoctors++;
-      loadOverview();
-      return;
-    }
-    fetch('../admin-doctor-action', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ id: id, action: action })
+  // ---------- Approve / Reject (POST /api/admin/doctor-action) ----------
+// ---------- Approve / Reject ----------
+function doctorAction(id, action, doctorName) {
+
+  fetch('../api/admin/approvals', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    credentials: 'same-origin',
+    body: new URLSearchParams({
+      id: id,
+      action: action
     })
-      .then(function (response) { return response.json(); })
-      .then(function (result) {
-        if (result.success) {
-          loadOverview();
-        } else {
-          alert(result.message || 'Action failed. Please try again.');
-        }
-      })
-      .catch(function () { alert('Could not reach the server. Please try again.'); });
+  })
+    .then(checkSession)
+
+    .then(function (response) {
+      return response.json();
+    })
+
+    .then(function (result) {
+
+      if (!result.success) {
+        alert(result.message || 'Action failed. Please try again.');
+        return;
+      }
+
+      // Show confirmation after successful approval
+      if (action === 'APPROVE') {
+
+        approvalMessage.textContent =
+          doctorName +
+          "'s registration has been successfully approved. " +
+          "The doctor can now log in to UniCare.";
+
+        approvalDialog.showModal();
+      }
+
+      loadOverview();
+    })
+
+    .catch(function (error) {
+
+      if (error.message === 'Session ended') return;
+
+      alert('Could not reach the server. Please try again.');
+    });
+}
+
+body.addEventListener('click', function (event) {
+
+  const button =
+    event.target.closest('button[data-action]');
+
+  if (!button) return;
+
+  const id = Number(button.dataset.id);
+  const action = button.dataset.action;
+
+  // Get the doctor's name from the row
+  const row = button.closest('tr');
+
+  const doctorName =
+    row.querySelector('.person b').textContent;
+
+  if (action === 'REJECT' &&
+      !confirm('Reject this doctor registration?')) {
+    return;
   }
 
-  body.addEventListener('click', function (event) {
-    const button = event.target.closest('button[data-action]');
-    if (!button) return;
+  doctorAction(id, action, doctorName);
 
-    const id = Number(button.dataset.id);
-    const action = button.dataset.action;
-
-    if (action === 'REJECT' && !confirm('Reject this doctor registration?')) return;
-    doctorAction(id, action);
-  });
+});
 
   // ---------- Logout (with confirmation card) ----------
   const logoutModal = document.getElementById('logoutModal');
@@ -146,10 +172,26 @@ document.addEventListener('DOMContentLoaded', function () {
     if (event.key === 'Escape') logoutModal.hidden = true;
   });
 
-  // REAL MODE: ../logout is the Logout servlet, which ends the session.
+  // Ends the session on the server (POST /api/auth/logout), then goes to the login page
   document.getElementById('logoutConfirm').addEventListener('click', function () {
-    window.location.href = USE_DEMO ? '../login.html' : '../logout';
+    fetch('../api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+      .catch(function () { })                       // leave the page even if the request fails
+      .then(function () { window.location.replace(LOGIN_PAGE); });
   });
 
+  // ===== Close approval confirmation =====
+
+closeApproval.addEventListener('click', function () {
+  approvalDialog.close();
+});
+
+// Close when clicking outside the dialog
+approvalDialog.addEventListener('click', function (event) {
+
+  if (event.target === approvalDialog) {
+    approvalDialog.close();
+  }
+
+});
   loadOverview();
 });

@@ -77,8 +77,15 @@
             <path d="M15 2v6h5M8 12h9M8 16h9"/>
           </svg>
           <span>My Medical Records</span>
-        </a>
+        </a> 
 
+        <a class="nav-link" href="message.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4z"/>
+          </svg>
+          <span>Messages</span>
+        </a>
+    
       </nav>
 
       <!-- Logout -->
@@ -100,13 +107,13 @@
       <header class="page-header">
 
         <div class="header-text">
-          <h1 id="welcomeTitle">Welcome back, Grace</h1>
+          <h1 id="welcomeTitle">Welcome</h1>
           <p>Here is a summary of your care.</p>
         </div>
 
         <div class="patient-identity">
-          <div class="patient-avatar" id="patientInitials">GO</div>
-          <span class="patient-name" id="patientName">Grace Okafor</span>
+          <div class="patient-avatar" id="patientInitials"></div>
+          <span class="patient-name" id="patientName"></span>
         </div>
 
       </header>
@@ -116,17 +123,17 @@
 
         <article class="stat-card">
           <p class="stat-label">Upcoming appointments</p>
-          <h2 class="stat-number" id="upcomingCount">2</h2>
+          <h2 class="stat-number" id="upcomingCount">...</h2>
         </article>
 
         <article class="stat-card">
           <p class="stat-label">Completed visits</p>
-          <h2 class="stat-number" id="completedCount">5</h2>
+          <h2 class="stat-number" id="completedCount">...</h2>
         </article>
 
         <article class="stat-card">
           <p class="stat-label">Medical records</p>
-          <h2 class="stat-number" id="recordsCount">3</h2>
+          <h2 class="stat-number" id="recordsCount">...</h2>
         </article>
 
       </section>
@@ -153,43 +160,9 @@
               </thead>
 
               <tbody id="appointmentsBody">
-
                 <tr>
-                  <td>Dr. Amina Bello</td>
-                  <td>18 Dec 2026</td>
-                  <td>10:30 AM</td>
-                  <td>
-                    <span class="status confirmed">Confirmed</span>
-                  </td>
+                  <td colspan="4">Loading appointments...</td>
                 </tr>
-
-                <tr>
-                  <td>Dr. Samuel Mensah</td>
-                  <td>22 Dec 2026</td>
-                  <td>2:00 PM</td>
-                  <td>
-                    <span class="status pending">Pending</span>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>Dr. Amina Bello</td>
-                  <td>02 Dec 2026</td>
-                  <td>9:00 AM</td>
-                  <td>
-                    <span class="status completed">Completed</span>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td>Dr. Peter Njoroge</td>
-                  <td>25 Nov 2026</td>
-                  <td>11:15 AM</td>
-                  <td>
-                    <span class="status cancelled">Cancelled</span>
-                  </td>
-                </tr>
-
               </tbody>
 
             </table>
@@ -207,13 +180,11 @@
 
             <div id="nextAppointmentDetails">
 
-              <h3 id="nextDoctor">Dr. Amina Bello</h3>
+              <h3 id="nextDoctor">Loading...</h3>
 
-              <p id="nextDate">
-                Friday, 18 Dec 2026 at 10:30 AM
-              </p>
+              <p id="nextDate"></p>
 
-              <p id="nextReason">General consultation</p>
+              <p id="nextReason"></p>
 
             </div>
 
@@ -252,7 +223,9 @@
 
   </dialog>
 
+  <script src="../js/live.js"></script>
   <script src="../js/patient-overview.js"></script>
+    
 
 </body>
 </html>

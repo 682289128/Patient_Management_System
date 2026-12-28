@@ -272,3 +272,8 @@ a { text-decoration: none; }
   margin-top: 12px;
   padding: 14px;
 }
+/* ===== Field-level errors ===== */
+.field-error { margin: 6px 0 0; font-size: 15px; color: #a12626; }
+.field-error[hidden] { display: none; }
+.input.invalid { border-color: #c62f2f; }
+.input.invalid:focus { box-shadow: 0 0 0 3px #fde8e8; }

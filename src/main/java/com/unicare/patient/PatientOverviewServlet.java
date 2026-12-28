@@ -11,7 +11,9 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 
 @WebServlet("/api/patient/overview")
 public class PatientOverviewServlet extends HttpServlet {
@@ -39,12 +41,14 @@ public class PatientOverviewServlet extends HttpServlet {
         }
 
         try {
+
             Map<String, Object> overview =
                     dao.getOverview(patientId);
 
             JsonUtil.sendJson(response, toJson(overview));
 
         } catch (SQLException e) {
+
             throw new ServletException(
                     "Could not retrieve patient overview.", e
             );
@@ -53,29 +57,22 @@ public class PatientOverviewServlet extends HttpServlet {
 
     private String toJson(Map<String, Object> overview) {
 
-        Object next = overview.get("nextAppointment");
+        String nextJson = appointmentToJson(
+                overview.get("nextAppointment")
+        );
 
-        String nextJson = "null";
+        StringJoiner appointmentsJson =
+                new StringJoiner(",", "[", "]");
 
-        if (next instanceof Map<?, ?> appointment) {
+        Object upcoming = overview.get("upcomingAppointments");
 
-            nextJson = """
-                {
-                  "appointmentId": %s,
-                  "doctorName": %s,
-                  "specialization": %s,
-                  "appointmentDatetime": %s,
-                  "reason": %s,
-                  "status": %s
-                }
-                """.formatted(
-                    appointment.get("appointmentId"),
-                    JsonUtil.quote((String) appointment.get("doctorName")),
-                    JsonUtil.quote((String) appointment.get("specialization")),
-                    JsonUtil.quote((String) appointment.get("appointmentDatetime")),
-                    JsonUtil.quote((String) appointment.get("reason")),
-                    JsonUtil.quote((String) appointment.get("status"))
+        if (upcoming instanceof List<?> appointments) {
+
+            for (Object appointment : appointments) {
+                appointmentsJson.add(
+                        appointmentToJson(appointment)
                 );
+            }
         }
 
         return """
@@ -83,12 +80,40 @@ public class PatientOverviewServlet extends HttpServlet {
               "upcomingCount": %s,
               "completedCount": %s,
               "recordsCount": %s,
-              "nextAppointment": %s
+              "nextAppointment": %s,
+              "upcomingAppointments": %s
             }
             """.formatted(
                 overview.get("upcomingCount"),
                 overview.get("completedCount"),
                 overview.get("recordsCount"),
-                nextJson
+                nextJson,
+                appointmentsJson.toString()
             );
-    }}
+    }
+
+    private String appointmentToJson(Object value) {
+
+        if (!(value instanceof Map<?, ?> appointment)) {
+            return "null";
+        }
+
+        return """
+            {
+              "appointmentId": %s,
+              "doctorName": %s,
+              "specialization": %s,
+              "appointmentDatetime": %s,
+              "reason": %s,
+              "status": %s
+            }
+            """.formatted(
+                appointment.get("appointmentId"),
+                JsonUtil.quote((String) appointment.get("doctorName")),
+                JsonUtil.quote((String) appointment.get("specialization")),
+                JsonUtil.quote((String) appointment.get("appointmentDatetime")),
+                JsonUtil.quote((String) appointment.get("reason")),
+                JsonUtil.quote((String) appointment.get("status"))
+            );
+    }
+}

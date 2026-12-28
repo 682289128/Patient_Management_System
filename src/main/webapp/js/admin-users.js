@@ -3,25 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // DEMO MODE: shows sample data so you can build and test before the servlets exist.
   // Change this to false when the servlets are ready.
-  const USE_DEMO = true;
-
-  // ---------- Sample data (same shape the servlet must return) ----------
-  let demoUsers = [
-    { id: 1,  name: 'Grace Okafor',      role: 'PATIENT', email: 'grace.okafor@email.com',   joined: '12 Oct 2026', status: 'ACTIVE' },
-    { id: 2,  name: 'Dr. Amina Bello',   role: 'DOCTOR',  email: 'amina.bello@email.com',    joined: '03 Oct 2026', status: 'ACTIVE' },
-    { id: 3,  name: 'John Kamau',        role: 'PATIENT', email: 'john.kamau@email.com',     joined: '18 Oct 2026', status: 'ACTIVE' },
-    { id: 4,  name: 'Dr. Samuel Mensah', role: 'DOCTOR',  email: 'samuel.mensah@email.com',  joined: '05 Oct 2026', status: 'ACTIVE' },
-    { id: 5,  name: 'Mary Adeyemi',      role: 'PATIENT', email: 'mary.adeyemi@email.com',   joined: '22 Oct 2026', status: 'ACTIVE' },
-    { id: 6,  name: 'David Mwangi',      role: 'PATIENT', email: 'david.mwangi@email.com',   joined: '29 Oct 2026', status: 'ACTIVE' },
-    { id: 7,  name: 'Dr. Hannah Kimani', role: 'DOCTOR',  email: 'hannah.kimani@email.com',  joined: '07 Nov 2026', status: 'ACTIVE' },
-    { id: 8,  name: 'Linda Achieng',     role: 'PATIENT', email: 'linda.achieng@email.com',  joined: '02 Nov 2026', status: 'ACTIVE' },
-    { id: 9,  name: 'Peter Otieno',      role: 'PATIENT', email: 'peter.otieno@email.com',   joined: '09 Nov 2026', status: 'ACTIVE' },
-    { id: 10, name: 'Samuel Kiptoo',     role: 'PATIENT', email: 'samuel.kiptoo@email.com',  joined: '11 Nov 2026', status: 'ACTIVE' },
-    { id: 11, name: 'Esther Wanjiru',    role: 'PATIENT', email: 'esther.wanjiru@email.com', joined: '14 Nov 2026', status: 'ACTIVE' },
-    { id: 12, name: 'Ann Njeri',         role: 'PATIENT', email: 'ann.njeri@email.com',      joined: '17 Nov 2026', status: 'ACTIVE' },
-    { id: 13, name: 'Brian Mutua',       role: 'PATIENT', email: 'brian.mutua@email.com',    joined: '21 Nov 2026', status: 'ACTIVE' },
-    { id: 14, name: 'Catherine Wairimu', role: 'PATIENT', email: 'catherine.w@email.com',    joined: '24 Nov 2026', status: 'ACTIVE' }
-  ];
+  
 
   const body = document.getElementById('usersBody');
   const searchInput = document.getElementById('searchInput');
@@ -65,62 +47,143 @@ document.addEventListener('DOMContentLoaded', function () {
       const isDoctor = u.role === 'DOCTOR';
       const row = document.createElement('tr');
       row.innerHTML =
-        '<td><div class="person"><div class="mini-avatar">' + esc(initials(u.name)) + '</div><b>' + esc(u.name) + '</b></div></td>' +
+'<td><div class="person">' +
+  '<div class="mini-avatar">' +
+    '<span class="avatar-initials">' +
+      esc(initials(u.name)) +
+    '</span>' +
+  '</div>' +
+  '<b>' + esc(u.name) + '</b>' +
+'</div></td>' +
         '<td><span class="chip ' + (isDoctor ? 'chip-doctor' : 'chip-patient') + '">' + (isDoctor ? 'Doctor' : 'Patient') + '</span></td>' +
         '<td>' + esc(u.email) + '</td>' +
         '<td>' + esc(u.joined) + '</td>' +
         '<td><span class="chip chip-active">Active</span></td>' +
         '<td><button class="btn btn-remove" data-id="' + Number(u.id) + '">Remove</button></td>';
+        if (u.photoPath) {
+
+  const avatar = row.querySelector('.mini-avatar');
+
+  const img = document.createElement('img');
+
+  img.alt = u.name + "'s profile picture";
+
+  img.src = '../api/admin/user-photo?id=' +
+    encodeURIComponent(u.id) +
+    '&t=' + Date.now();
+
+  img.onload = function () {
+    avatar.replaceChildren(img);
+  };
+
+  img.onerror = function () {
+    img.remove();
+  };
+}
       body.appendChild(row);
     });
   }
 
   // ---------- Load the users ----------
-  // REAL MODE: GET ../admin-users
-  // The servlet must return a JSON list of all ACTIVE patients and doctors
-  // (never the admin account):
-  //   [ { "id": 1, "name": "Grace Okafor", "role": "PATIENT",
-  //       "email": "grace.okafor@email.com", "joined": "12 Oct 2026", "status": "ACTIVE" } ]
-  function loadUsers() {
-    if (USE_DEMO) {
-      users = demoUsers;
-      render();
-      return;
-    }
-    fetch('../admin-users')
-      .then(function (response) { return response.json(); })
-      .then(function (data) { users = data; render(); })
-      .catch(function () {
-        body.innerHTML = '<tr><td colspan="6" class="empty">Could not load data. Please refresh.</td></tr>';
-      });
-  }
+// ---------- Load users from database ----------
 
-  // ---------- Remove a user ----------
-  // REAL MODE: POST ../admin-user-remove with id.
-  // The servlet must check the user is an ADMIN and set the account status to INACTIVE
-  // (do not delete the rows, so appointments and records are kept), then reply:
-  //   { "success": true }  or  { "success": false, "message": "..." }
-  function removeUser(id) {
-    if (USE_DEMO) {
-      demoUsers = demoUsers.filter(function (u) { return u.id !== id; });
-      loadUsers();
-      return;
-    }
-    fetch('../admin-user-remove', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ id: id })
+function loadUsers() {
+
+  body.innerHTML =
+    '<tr><td colspan="6" class="empty">' +
+    'Loading users...' +
+    '</td></tr>';
+
+  fetch('../api/admin/users', {
+    credentials: 'same-origin'
+  })
+
+    .then(function (response) {
+
+      if (response.status === 401 ||
+          response.status === 403) {
+
+        window.location.replace('../login.html');
+        throw new Error('Session ended');
+      }
+
+      if (!response.ok) {
+        throw new Error('Could not load users.');
+      }
+
+      return response.json();
     })
-      .then(function (response) { return response.json(); })
-      .then(function (result) {
-        if (result.success) {
-          loadUsers();
-        } else {
-          alert(result.message || 'Could not remove the user. Please try again.');
-        }
-      })
-      .catch(function () { alert('Could not reach the server. Please try again.'); });
-  }
+
+    .then(function (data) {
+
+      users = data;
+      render();
+    })
+
+    .catch(function (error) {
+
+      if (error.message === 'Session ended') return;
+
+      body.innerHTML =
+        '<tr><td colspan="6" class="empty">' +
+        'Could not load users. Please refresh.' +
+        '</td></tr>';
+    });
+}
+  // ---------- Remove a user ----------
+  // ---------- Deactivate user ----------
+
+function removeUser(id) {
+
+  fetch('../api/admin/users', {
+
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+
+    credentials: 'same-origin',
+
+    body: new URLSearchParams({
+      id: id
+    })
+  })
+
+    .then(function (response) {
+
+      if (response.status === 401 ||
+          response.status === 403) {
+
+        window.location.replace('../login.html');
+        throw new Error('Session ended');
+      }
+
+      return response.json();
+    })
+
+    .then(function (result) {
+
+      if (result.success) {
+
+        loadUsers();
+
+      } else {
+
+        alert(
+          result.message ||
+          'Could not remove the user.'
+        );
+      }
+    })
+
+    .catch(function (error) {
+
+      if (error.message === 'Session ended') return;
+
+      alert('Could not reach the server. Please try again.');
+    });
+}
 
   // ---------- Events: tabs and search ----------
   pills.forEach(function (pill) {
@@ -169,11 +232,22 @@ document.addEventListener('DOMContentLoaded', function () {
     logoutModal.hidden = true;
   });
 
-  // REAL MODE: ../logout is the Logout servlet, which ends the session.
-  document.getElementById('logoutConfirm').addEventListener('click', function () {
-    window.location.href = USE_DEMO ? '../login.html' : '../logout';
-  });
+// ---------- End session ----------
 
+document.getElementById('logoutConfirm')
+  .addEventListener('click', function () {
+
+    fetch('../api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin'
+    })
+
+      .catch(function () {})
+
+      .then(function () {
+        window.location.replace('../login.html');
+      });
+  });
   // ---------- Close cards by clicking outside or pressing Escape ----------
   [removeModal, logoutModal].forEach(function (modal) {
     modal.addEventListener('click', function (event) {
