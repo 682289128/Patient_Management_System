@@ -6,17 +6,50 @@ document.addEventListener('DOMContentLoaded', function () {
   const spinner = document.getElementById('loadingSpinner');
   const btnText = document.getElementById('btnText');
 
+  const emailInput = form.email;
+  const passwordInput = form.password;
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+
   function setLoading(loading) {
     submitBtn.disabled = loading;
     spinner.hidden = !loading;
     btnText.textContent = loading ? 'Logging in...' : 'Login';
   }
 
-  function showError(message) {
+  /* ===== Messages ===== */
+  function clearErrors() {
+    errorBox.hidden = true;
+    emailError.hidden = true;
+    passwordError.hidden = true;
+    emailInput.classList.remove('invalid');
+    passwordInput.classList.remove('invalid');
+  }
+
+  function showError(message) {            // general message (for example a Pending account)
     errorBox.textContent = message;
     errorBox.hidden = false;
   }
 
+  function showFieldError(field, message) { // message under one field only
+    const input = field === 'email' ? emailInput : passwordInput;
+    const box = field === 'email' ? emailError : passwordError;
+    box.textContent = message;
+    box.hidden = false;
+    input.classList.add('invalid');
+  }
+
+  // The error disappears as soon as the user starts correcting the field
+  emailInput.addEventListener('input', function () {
+    emailError.hidden = true;
+    emailInput.classList.remove('invalid');
+  });
+  passwordInput.addEventListener('input', function () {
+    passwordError.hidden = true;
+    passwordInput.classList.remove('invalid');
+  });
+
+  /* ===== Login request ===== */
   async function login(email, password) {
     try {
       const response = await fetch('api/auth/login', {
@@ -28,7 +61,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        showError(data.message || 'Login failed. Please try again.');
+        const message = data.message || 'Login failed. Please try again.';
+        if (data.field === 'email' || data.field === 'password') {
+          showFieldError(data.field, message);
+          (data.field === 'email' ? emailInput : passwordInput).focus();
+        } else {
+          showError(message);
+        }
         return;
       }
 
@@ -43,24 +82,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    errorBox.hidden = true;
+    clearErrors();
 
-    const email = form.email.value.trim();
-    const password = form.password.value;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    let valid = true;
 
-    if (!email || !password) {
-      showError('Please enter your email and password.');
-      return;
+    if (!email) {
+      showFieldError('email', 'Please enter your email address.');
+      valid = false;
+    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+      showFieldError('email', 'Enter a valid email address.');
+      valid = false;
     }
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      showError('Please enter a valid email address.');
-      return;
+
+    if (!password) {
+      showFieldError('password', 'Please enter your password.');
+      valid = false;
     }
+
+    if (!valid) return;
 
     setLoading(true);
     login(email, password);
   });
 
+  /* ===== Forgot password card ===== */
   const forgotPasswordLink = document.getElementById('forgotPasswordLink');
   const forgotPasswordModal = document.getElementById('forgotPasswordModal');
   const closeForgotModal = document.getElementById('closeForgotModal');

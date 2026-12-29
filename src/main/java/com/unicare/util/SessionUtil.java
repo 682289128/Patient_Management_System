@@ -13,13 +13,18 @@ public class SessionUtil {
     public static final String DOCTOR_ID = "doctorId";
     public static final String ROLE = "role";
     public static final String FULL_NAME = "fullName";
+    public static final String NEW_ACCOUNT = "newAccount";
 
+
+    
     private SessionUtil() {
     }
 
     public static void startPatientSession(
             HttpServletRequest request, int userId, int patientId, String fullName) {
         startUserSession(request, userId, "PATIENT", patientId, null, fullName);
+        // Marks this as the first visit after registering (used for the welcome message)
+        request.getSession(false).setAttribute(NEW_ACCOUNT, Boolean.TRUE);
     }
 
     public static void startUserSession(
@@ -36,6 +41,7 @@ public class SessionUtil {
         setNullableAttribute(session, DOCTOR_ID, doctorId);
         session.setAttribute(ROLE, role);
         session.setAttribute(FULL_NAME, fullName);
+        session.removeAttribute(NEW_ACCOUNT);   // a normal login is never a "new account"
     }
 
     public static boolean requireRole(
@@ -62,6 +68,27 @@ public class SessionUtil {
     public static Integer getPatientId(HttpServletRequest request) {
         Object patientId = request.getAttribute(PATIENT_ID);
         return patientId instanceof Integer ? (Integer) patientId : null;
+    }
+
+    public static Integer getUserId(HttpServletRequest request) {
+        Object userId = request.getAttribute(USER_ID);
+        return userId instanceof Integer ? (Integer) userId : null;
+    }
+
+    public static String getFullName(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Object name = session == null ? null : session.getAttribute(FULL_NAME);
+        return name == null ? "" : name.toString();
+    }
+
+    /** Returns true only once: the first time it is asked after a new account registered. */
+    public static boolean consumeNewAccountFlag(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute(NEW_ACCOUNT) == null) {
+            return false;
+        }
+        session.removeAttribute(NEW_ACCOUNT);
+        return true;
     }
 
     private static void setNullableAttribute(HttpSession session, String name, Integer value) {

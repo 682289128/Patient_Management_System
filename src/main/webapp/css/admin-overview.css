@@ -219,3 +219,135 @@ th { position: sticky; top: 0; background: #ffffff; border-bottom: 0; box-shadow
   cursor: pointer;
 }
 .btn-cancel:hover { background: #eef2f6; }
+
+/* ===== Approval Confirmation Dialog ===== */
+
+.page-dialog {
+  width: min(440px, calc(100% - 32px));
+
+  padding: 24px;
+
+  border: 1px solid var(--line, #dce3ec);
+  border-radius: 16px;
+
+  background: #ffffff;
+  color: var(--navy, #18263f);
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.page-dialog::backdrop {
+  background: rgba(18, 38, 63, 0.4);
+}
+
+.page-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.page-dialog p {
+  margin: 0;
+  color: var(--muted, #64748b);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ===== Success Checkmark ===== */
+
+.success-check {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+
+  color: #16a34a;
+}
+
+.success-check svg {
+  width: 100%;
+  height: 100%;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success-check circle {
+  fill: #e8f8ee;
+}
+
+/* ===== Dialog Animation ===== */
+
+.page-dialog[open] {
+  animation: approvalPop 0.3s ease-out;
+}
+
+@keyframes approvalPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ===== Checkmark Animation ===== */
+
+.success-check path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: drawCheck 0.5s ease forwards;
+  animation-delay: 0.2s;
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ===== Close Button ===== */
+
+.page-dialog .cancel-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+
+  background: #18263f;
+  color: white;
+
+  font-size: 14px;
+  cursor: pointer;
+
+  transition: transform 0.2s ease,
+              background 0.2s ease;
+}
+
+.page-dialog .cancel-btn:hover {
+  background: #284568;
+  transform: translateY(-2px);
+}
+
+/* ===== Reduced Motion ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .page-dialog[open],
+  .success-check path {
+    animation: none;
+  }
+
+  .success-check path {
+    stroke-dashoffset: 0;
+  }
+}

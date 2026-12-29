@@ -175,6 +175,18 @@ summary:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.nav-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 
 .nav-link:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -629,7 +641,7 @@ summary:focus-visible {
 
   font-weight: 600;
   text-align: right;
-  overflow-wrap: anywhere;
+  overflow-wrap: anywhere; 
 }
 
 /* ===== Responsive layout ===== */
@@ -722,5 +734,165 @@ summary:focus-visible {
 
   .appointments-card {
     padding: 12px;
+  }
+}
+
+/* ===== Animations and polish ===== */
+
+/* Smooth page entrance */
+.page-header,
+.toolbar,
+.appointments-card {
+  animation: rise 0.5s ease-out both;
+}
+
+.toolbar {
+  animation-delay: 0.1s;
+}
+
+.appointments-card {
+  animation-delay: 0.2s;
+}
+
+/* Smooth navigation */
+.nav-link,
+.sub-nav a,
+.filter-btn,
+.book-btn,
+.action-btn,
+.primary-btn,
+.secondary-btn,
+.danger-btn {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Button hover */
+.book-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(13, 120, 108, 0.3);
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.filter-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Button click */
+.book-btn:active,
+.action-btn:active,
+.filter-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Smooth table hover */
+.appointments-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.appointments-table tbody tr:hover {
+  background: rgba(13, 120, 108, 0.05);
+}
+
+/* Status badges */
+.status {
+  animation: pop 0.3s ease-out both;
+}
+
+/* Dialog animation */
+.page-dialog[open] {
+  animation: dialog-pop 0.3s
+    cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.page-dialog[open]::backdrop {
+  animation: fade 0.3s ease-out;
+}
+
+/* Feedback animation */
+.feedback:not([hidden]) {
+  animation: rise 0.3s ease-out both;
+}
+
+/* ===== Keyframes ===== */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .page-header,
+  .toolbar,
+  .appointments-card,
+  .status,
+  .page-dialog[open],
+  .page-dialog[open]::backdrop,
+  .feedback:not([hidden]) {
+    animation: none;
+  }
+
+  .nav-link,
+  .sub-nav a,
+  .filter-btn,
+  .book-btn,
+  .action-btn {
+    transition: none;
+  }
+
+  .book-btn:hover,
+  .action-btn:hover,
+  .filter-btn:hover {
+    transform: none;
   }
 }

@@ -1,0 +1,10 @@
+/* Doctor Messages */
+@import url('patient-appointments.css');
+@import url('chat.css');
+
+:root { --sidebar: #03a9d6; --sidebar-active: #32b9de; --sidebar-text: #fff; --selected: #e6f6fb; }
+
+.doctor-card { display: flex; flex-direction: column; align-items: center; padding: 20px 8px; margin-bottom: 22px; border-radius: 16px; background: rgba(255,255,255,.09); text-align: center; }
+.big-avatar { width: 82px; height: 82px; margin-bottom: 14px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--accent-bright); background: #e2f5f3; color: var(--accent); font-size: 28px; font-weight: 700; }
+.doctor-card strong { font-size: 17px; }
+.doctor-card small { font-size: 14px; opacity: .85; }

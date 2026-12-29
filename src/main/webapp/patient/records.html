@@ -103,6 +103,12 @@
 
           <span>My Medical Records</span>
         </a>
+        <a class="nav-link" href="message.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4z"/>
+          </svg>
+          <span>Messages</span>
+        </a>
 
       </nav>
 
@@ -133,12 +139,12 @@
           </p>
         </div>
 
-        <div class="patient-identity">
-          <div class="patient-avatar" id="patientInitials">GO</div>
-          <span class="patient-name" id="patientName">
-            Grace Okafor
-          </span>
-        </div>
+<div class="patient-identity">
+  <div class="patient-avatar" id="patientInitials">--</div>
+  <span class="patient-name" id="patientName">
+    Loading...
+  </span>
+</div>
 
       </header>
 
@@ -149,6 +155,11 @@
         <section class="records-card">
 
           <h2>Consultation Records</h2>
+          <p id="recordsFeedback"
+   class="records-feedback"
+   role="status"
+   hidden>
+</p>
 
           <div class="table-wrap">
 
@@ -176,43 +187,41 @@
 
         </section>
 
-        <!-- Latest consultation -->
-        <aside class="latest-card">
+<!-- Latest consultation -->
+<aside class="latest-card">
 
-          <h2>Latest consultation</h2>
+  <h2>Latest consultation</h2>
 
-          <dl class="latest-details">
+  <dl class="latest-details">
 
-            <div class="detail-row">
-              <dt>Date</dt>
-              <dd id="latestDate">02 Dec 2026</dd>
-            </div>
+    <div class="detail-row">
+      <dt>Date</dt>
+      <dd id="latestDate">—</dd>
+    </div>
 
-            <div class="detail-row">
-              <dt>Doctor</dt>
-              <dd id="latestDoctor">Dr. Amina Bello</dd>
-            </div>
+    <div class="detail-row">
+      <dt>Doctor</dt>
+      <dd id="latestDoctor">—</dd>
+    </div>
 
-            <div class="detail-row">
-              <dt>Diagnosis</dt>
-              <dd id="latestDiagnosis">Viral flu</dd>
-            </div>
+    <div class="detail-row">
+      <dt>Diagnosis</dt>
+      <dd id="latestDiagnosis">—</dd>
+    </div>
 
-          </dl>
+  </dl>
 
-          <div class="doctor-notes">
+  <div class="doctor-notes">
 
-            <h3>Doctor’s notes</h3>
+    <h3>Doctor’s notes</h3>
 
-            <p id="latestNotes">
-              Patient presented with fever and cough for three days.
-              Advised rest, plenty of fluids, and paracetamol.
-              Return if symptoms persist beyond one week.
-            </p>
+    <p id="latestNotes">
+      Loading consultation...
+    </p>
 
-          </div>
+  </div>
 
-        </aside>
+</aside>
 
       </div>
 
