@@ -37,7 +37,7 @@ public class DoctorProfileDAO {
                         + ",\"specialization\":" + JsonUtil.quote(rs.getString("specialization"))
                         + ",\"license\":" + JsonUtil.quote(rs.getString("license_number"))
                         + ",\"registered\":" + JsonUtil.quote(registered)
-                        + ",\"photoUrl\":" + JsonUtil.quote(photo == null ? "" : "../" + photo)
+                        + ",\"photoUrl\":" + JsonUtil.quote(photo == null ? "" : "../api/doctor/photo")
                         + "}";
             }
         }
